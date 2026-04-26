@@ -56,21 +56,21 @@ export function NavBar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <Link to="/" className="flex items-center gap-2.5">
-          <LogoMark size={32} />
-          <div className="leading-none">
-            <div className="font-mono text-lg font-bold tracking-tight">
+        <Link to="/" className="flex items-center gap-3">
+          <LogoMark size={36} />
+          <div className="leading-tight">
+            <div className="font-mono text-base font-bold tracking-tight sm:text-lg">
               NODE<span className="text-primary">_47</span>
             </div>
-            <div className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
-              Scan · Validate · Proceed
+            <div className="font-mono text-[9px] uppercase tracking-[0.25em] text-muted-foreground">
+              Fusion Engine
             </div>
           </div>
         </Link>
 
-        <nav className="flex items-center gap-1.5">
+        <nav className="flex items-center gap-2 sm:gap-3">
           {user && (
             <>
               {hasActiveSubscription ? (
@@ -80,17 +80,22 @@ export function NavBar() {
                 </span>
               ) : (
                 <Link to="/subscribe">
-                  <Button size="sm" variant="outline" className="border-banker text-banker hover:bg-banker/10">
+                  <Button size="sm" variant="outline" className="border-primary text-primary hover:bg-primary/10">
                     <Crown className="mr-1.5 h-3.5 w-3.5" />
-                    Subscribe
+                    <span className="hidden sm:inline">Forfaits</span>
+                    <span className="sm:hidden">Plans</span>
                   </Button>
                 </Link>
               )}
 
+              <Link to="/scan" className="hidden sm:block">
+                <Button size="sm" variant="ghost">Scan</Button>
+              </Link>
+
               <Link to="/history">
                 <Button size="sm" variant="ghost">
                   <HistoryIcon className="h-4 w-4" />
-                  <span className="ml-1.5 hidden sm:inline">History</span>
+                  <span className="ml-1.5 hidden sm:inline">Historique</span>
                 </Button>
               </Link>
 
@@ -143,15 +148,21 @@ export function NavBar() {
                     Refresh my access
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
+                    <Link to="/scan">
+                      <UserCircle2 className="mr-2 h-4 w-4" />
+                      Console de scan
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
                     <Link to="/subscribe">
                       <Wallet className="mr-2 h-4 w-4" />
-                      Subscription
+                      Forfaits
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to="/history">
                       <HistoryIcon className="mr-2 h-4 w-4" />
-                      Scan history
+                      Historique
                     </Link>
                   </DropdownMenuItem>
                   {isAdmin && (
@@ -165,18 +176,29 @@ export function NavBar() {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={handleSignOut} className="text-nobet focus:text-nobet">
                     <LogOut className="mr-2 h-4 w-4" />
-                    Sign out
+                    Déconnexion
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </>
           )}
           {!user && (
-            <Link to="/auth">
-              <Button size="sm" className="gradient-signal text-primary-foreground">
-                Sign in
-              </Button>
-            </Link>
+            <>
+              <Link
+                to="/auth"
+                className="text-sm text-muted-foreground transition hover:text-foreground"
+              >
+                Connexion
+              </Link>
+              <Link to="/auth">
+                <Button
+                  size="sm"
+                  className="rounded-md bg-primary px-4 font-mono text-xs font-bold uppercase tracking-[0.2em] text-primary-foreground hover:bg-primary/90"
+                >
+                  S'INSCRIRE
+                </Button>
+              </Link>
+            </>
           )}
         </nav>
       </div>
@@ -186,10 +208,49 @@ export function NavBar() {
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-border py-8 text-center">
-      <p className="font-mono text-xs uppercase tracking-[0.4em] text-muted-foreground">
-        SCAN. <span className="text-primary">VALIDATE.</span> PROCEED.
-      </p>
+    <footer className="mt-20 border-t border-border bg-background/40">
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        <div className="flex items-center gap-3">
+          <LogoMark size={40} />
+          <div className="leading-tight">
+            <div className="font-mono text-base font-bold tracking-tight">
+              NODE<span className="text-primary">_47</span>
+            </div>
+            <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+              Fusion Engine
+            </div>
+          </div>
+        </div>
+        <p className="mt-4 max-w-md text-sm text-muted-foreground">
+          Scan. Validate. Execute. Le moteur de filtrage des marchés football pour traders disciplinés.
+        </p>
+
+        <div className="mt-10 grid gap-10 sm:grid-cols-2">
+          <div>
+            <div className="font-mono text-xs uppercase tracking-[0.25em] text-primary">PRODUIT</div>
+            <ul className="mt-4 space-y-3 text-sm">
+              <li><Link to="/subscribe" className="text-muted-foreground hover:text-foreground">Forfaits</Link></li>
+              <li><Link to="/" hash="methodologie" className="text-muted-foreground hover:text-foreground">Méthodologie</Link></li>
+              <li><Link to="/" hash="faq" className="text-muted-foreground hover:text-foreground">FAQ</Link></li>
+            </ul>
+          </div>
+          <div>
+            <div className="font-mono text-xs uppercase tracking-[0.25em] text-primary">COMPTE</div>
+            <ul className="mt-4 space-y-3 text-sm">
+              <li><Link to="/auth" className="text-muted-foreground hover:text-foreground">Connexion</Link></li>
+              <li><Link to="/auth" className="text-muted-foreground hover:text-foreground">Créer un compte</Link></li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-12 space-y-2 border-t border-border pt-6 text-xs text-muted-foreground">
+          <p>© {new Date().getFullYear()} Node_47 — Tous droits réservés.</p>
+          <p className="flex items-center gap-2">
+            <span className="text-banker">⚠</span>
+            Outil d'analyse — pas un conseil de paris. Jeu réservé aux 18+.
+          </p>
+        </div>
+      </div>
     </footer>
   );
 }
