@@ -152,11 +152,11 @@ function LandingPage() {
                   {p.label}
                 </p>
 
-                <div className="mt-3 flex items-baseline gap-3">
-                  <span className="font-mono text-5xl font-bold tracking-tight text-foreground">
+                <div className="mt-3 flex flex-wrap items-baseline gap-2 sm:gap-3">
+                  <span className="font-mono text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
                     {p.amount_usdt}
                   </span>
-                  <span className="font-mono text-2xl font-semibold text-foreground">USDT</span>
+                  <span className="font-mono text-xl font-semibold text-foreground sm:text-2xl">USDT</span>
                 </div>
 
                 <p className="mt-2 text-sm text-muted-foreground">
