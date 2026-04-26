@@ -476,8 +476,8 @@ function AdminPage() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="overflow-hidden rounded-lg border border-border">
-                <table className="w-full text-sm">
+              <div className="overflow-x-auto rounded-lg border border-border">
+                <table className="w-full min-w-[640px] text-sm">
                   <thead className="bg-secondary/40 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                     <tr>
                       <th className="px-3 py-2.5">{t("admin.thUser")}</th>
