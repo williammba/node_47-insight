@@ -219,8 +219,8 @@ function LandingPage() {
                     />
                   </button>
                   {open && (
-                    <div className="pb-7 pr-10">
-                      <p className="font-serif text-lg italic leading-relaxed text-muted-foreground">
+                    <div className="pb-6 pr-2 sm:pb-7 sm:pr-10">
+                      <p className="font-serif text-base italic leading-relaxed text-muted-foreground sm:text-lg">
                         {item.a}
                       </p>
                     </div>
