@@ -92,6 +92,7 @@ export interface DeviceStatus {
   waitHours: number;
   lastSeenAt: string | null;
   userAgent: string | null;
+  deviceId: string | null;
 }
 
 export const getMyDeviceStatus = createServerFn({ method: "POST" })
