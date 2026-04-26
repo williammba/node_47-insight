@@ -419,6 +419,7 @@ const en: Dict = {
   "sub.rejected": "Rejected",
   "sub.pending": "Pending",
   "sub.note": "Note:",
+  "sub.loginRequired": "Sign in to subscribe to a plan.",
 
   // History
   "hist.title": "SCAN HISTORY",
