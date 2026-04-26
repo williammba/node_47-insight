@@ -145,7 +145,7 @@ function SubscribePage() {
           </p>
         </div>
 
-        {hasActiveSubscription && (
+        {user && hasActiveSubscription && (
           <div className="mx-auto mb-8 max-w-md rounded-md border border-primary/30 bg-primary/5 px-4 py-3 text-center font-mono text-xs">
             <span className="text-primary">{t("nav.active")}</span> · {t("sub.activeUntil")}{" "}
             <span className="text-foreground">{new Date(subscriptionExpiresAt!).toLocaleString()}</span>
