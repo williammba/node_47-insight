@@ -91,20 +91,9 @@ export function ScanCards({ text }: { text: string }) {
         </Card>
       )}
 
-      {/* Raw toggle */}
-      {showRaw && !noCards && (
-        <Card className="border-border bg-card/80">
-          <div className="flex items-center justify-between border-b border-border bg-secondary/40 px-4 py-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Raw output</span>
-          </div>
-          <CardContent className="p-0">
-            <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-words p-5 font-mono text-[12px] leading-relaxed text-muted-foreground">
-              {text}
-            </pre>
-          </CardContent>
-        </Card>
-      )}
     </div>
+  );
+}
   );
 }
 
