@@ -77,7 +77,7 @@ function LandingPage() {
           <div className="mb-12 flex flex-wrap items-baseline gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.22em] text-primary">
             <span>NODE_47 — VOL. I · ISSUE 01</span>
             <span className="text-muted-foreground">·</span>
-            <span className="text-muted-foreground">SCAN · VALIDATE · EXECUTE</span>
+            <span className="text-muted-foreground">SCAN · VALIDATE · PROCEED</span>
           </div>
 
           {/* Eyebrow */}
