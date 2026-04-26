@@ -582,7 +582,7 @@ function AdminPage() {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-mono">
-              &gt; MANAGE <span className="text-primary">USER</span>
+              &gt; {t("admin.manageUser")}
             </DialogTitle>
             <DialogDescription>
               {editing?.display_name ?? editing?.email ?? editing?.user_id}
@@ -594,19 +594,18 @@ function AdminPage() {
 
           {editing && (
             <div className="space-y-5 py-2">
-              {/* Subscription */}
               <section className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                    Subscription
+                    {t("admin.subscription")}
                   </Label>
                   {editing.active_subscription ? (
                     <span className="font-mono text-[11px] text-bet">
-                      ACTIVE · until{" "}
+                      {t("admin.subActive")}{" "}
                       {new Date(editing.active_subscription.expires_at).toLocaleDateString()}
                     </span>
                   ) : (
-                    <span className="font-mono text-[11px] text-nobet">INACTIVE</span>
+                    <span className="font-mono text-[11px] text-nobet">{t("admin.subInactive")}</span>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
@@ -617,7 +616,7 @@ function AdminPage() {
                     onChange={(e) => setGrantDays(e.target.value)}
                     className="w-24"
                   />
-                  <span className="text-sm text-muted-foreground">days</span>
+                  <span className="text-sm text-muted-foreground">{t("admin.days")}</span>
                   <Button
                     onClick={grantSub}
                     disabled={dialogBusy}
@@ -625,7 +624,7 @@ function AdminPage() {
                     size="sm"
                   >
                     <Crown className="mr-1.5 h-3.5 w-3.5" />
-                    Grant / Extend
+                    {t("admin.grantExtend")}
                   </Button>
                   {editing.active_subscription && (
                     <Button
@@ -635,16 +634,15 @@ function AdminPage() {
                       size="sm"
                       className="border-nobet text-nobet hover:bg-nobet/10"
                     >
-                      Revoke
+                      {t("admin.revoke")}
                     </Button>
                   )}
                 </div>
               </section>
 
-              {/* Scan usage */}
               <section className="space-y-2">
                 <Label className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  Scans today (limit: 2)
+                  {t("admin.scansLimit")}
                 </Label>
                 <div className="flex items-center gap-2">
                   <Input
@@ -661,7 +659,7 @@ function AdminPage() {
                     size="sm"
                     variant="outline"
                   >
-                    Set count
+                    {t("admin.setCount")}
                   </Button>
                   <Button
                     onClick={() => {
@@ -672,25 +670,23 @@ function AdminPage() {
                     size="sm"
                     variant="ghost"
                   >
-                    Reset to 0
+                    {t("admin.resetZero")}
                   </Button>
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  Set to 0 to give the user fresh scans for today, or to 2 to block remaining
-                  scans.
+                  {t("admin.scanHelp")}
                 </p>
               </section>
 
-              {/* Admin role */}
               <section className="space-y-2">
                 <Label className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  Role
+                  {t("admin.role")}
                 </Label>
                 <div className="flex items-center gap-2">
                   <span className="text-sm">
-                    Currently:{" "}
+                    {t("admin.currently")}{" "}
                     <span className={editing.is_admin ? "text-banker" : "text-muted-foreground"}>
-                      {editing.is_admin ? "admin" : "user"}
+                      {editing.is_admin ? t("admin.adminLabel") : t("admin.userLabel")}
                     </span>
                   </span>
                   <Button
@@ -703,19 +699,19 @@ function AdminPage() {
                     {editing.is_admin ? (
                       <>
                         <ShieldOff className="mr-1.5 h-3.5 w-3.5" />
-                        Revoke admin
+                        {t("admin.revokeAdmin")}
                       </>
                     ) : (
                       <>
                         <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
-                        Grant admin
+                        {t("admin.grantAdmin")}
                       </>
                     )}
                   </Button>
                 </div>
                 {editing.user_id === user.id && (
                   <p className="text-[11px] text-muted-foreground">
-                    You can&apos;t change your own admin role.
+                    {t("admin.cantChangeSelf")}
                   </p>
                 )}
               </section>
@@ -724,7 +720,7 @@ function AdminPage() {
 
           <DialogFooter>
             <Button variant="ghost" onClick={() => setEditing(null)}>
-              Close
+              {t("common.close")}
             </Button>
           </DialogFooter>
         </DialogContent>
