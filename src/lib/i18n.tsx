@@ -18,6 +18,7 @@ const fr: Dict = {
   // NavBar
   "nav.active": "ACTIF",
   "nav.plans": "Forfaits",
+  "nav.about": "À propos",
   "nav.plansShort": "Plans",
   "nav.scan": "Scan",
   "nav.history": "Historique",
@@ -37,6 +38,24 @@ const fr: Dict = {
   "nav.noActiveSub": "Aucun abonnement actif",
   "nav.refreshFailed": "Échec de l'actualisation",
 
+  // About
+  "about.eyebrow": "À PROPOS DE NODE_47",
+  "about.title1": "Un desk de scan,",
+  "about.title2": "pas un oracle.",
+  "about.lede": "NODE_47 est un moteur d'analyse des marchés football. Il scanne les fixtures du jour, applique douze phases de filtrage strictes — timing, cotes, mouvement de marché, lineup, pricing bookmaker, détection de pièges — et ne renvoie que ce qui survit. Tout le reste est rejeté en silence.",
+  "about.s1.title": "Ce que fait l'application",
+  "about.s1.body": "Vous choisissez une date cible (aujourd'hui, demain, ou J+2) et lancez un scan. Le moteur agrège les signaux de marché, les croise avec ses douze phases de validation, puis renvoie des match cards structurées et les top picks du jour, accompagnés d'un score de conviction et — quand la lecture est très claire — d'un banker. Si rien ne tient, le scan affiche No Bet. Le silence est aussi une réponse.",
+  "about.s2.title": "Les douze phases",
+  "about.s2.body": "Filtre temporel, signaux soccer-rating, mouvement de cotes, qualité de lineup, pricing bookmaker, détection de pièges, cohérence cross-market, validation finale. Aucune valeur fabriquée, aucune intuition forcée. Si une phase échoue, le fixture est éliminé.",
+  "about.s3.title": "Discipline plutôt que volume",
+  "about.s3.body": "Deux scans par jour, pour tous. Un pour les premiers coups d'envoi, un pour la carte tardive. La rareté du scan est volontaire : elle force la sélection plutôt que la diffusion permanente.",
+  "about.s4.title": "Paiement et accès",
+  "about.s4.body": "Accès par forfait en USDT sur le réseau Tron (TRC20). Les durées vont d'une journée à un mois. Si vous renouvelez avant l'expiration, votre temps restant est conservé : la nouvelle durée s'ajoute à votre date d'expiration en cours.",
+  "about.s5.title": "Ce que NODE_47 n'est pas",
+  "about.s5.body": "Ce n'est pas un conseil financier, ce n'est pas une instruction. NODE_47 est un instrument analytique — vos décisions vous appartiennent. Le service est réservé aux personnes majeures dans une juridiction où le jeu est légal.",
+  "about.ctaTitle": "Prêt à ouvrir le desk ?",
+  "about.ctaBody": "Activez un forfait en USDT TRC20 et lancez votre premier scan en quelques minutes.",
+
   // Footer
   "footer.tagline": "Scan. Validate. Proceed. Le moteur de filtrage des marchés football pour traders disciplinés.",
   "footer.product": "PRODUIT",
@@ -46,7 +65,7 @@ const fr: Dict = {
   "footer.signin": "Connexion",
   "footer.signup": "Créer un compte",
   "footer.rights": "Tous droits réservés.",
-  "footer.disclaimer": "Outil d'analyse — pas un conseil de paris. Jeu réservé aux 18+.",
+  "footer.disclaimer": "Outil d'analyse — pas un conseil financier, pas une instruction. Jeu réservé aux 18+.",
 
   // Landing
   "landing.metaTitle": "NODE_47 — Le marché chuchote. Nous écoutons.",
@@ -240,6 +259,7 @@ const en: Dict = {
   // NavBar
   "nav.active": "ACTIVE",
   "nav.plans": "Plans",
+  "nav.about": "About",
   "nav.plansShort": "Plans",
   "nav.scan": "Scan",
   "nav.history": "History",
@@ -259,6 +279,24 @@ const en: Dict = {
   "nav.noActiveSub": "No active subscription",
   "nav.refreshFailed": "Refresh failed",
 
+  // About
+  "about.eyebrow": "ABOUT NODE_47",
+  "about.title1": "A scanning desk,",
+  "about.title2": "not an oracle.",
+  "about.lede": "NODE_47 is a football market analysis engine. It scans the day's fixtures, applies twelve strict filtering phases — timing, odds, market movement, lineup, bookmaker pricing, trap detection — and returns only what survives. Everything else is silently rejected.",
+  "about.s1.title": "What the app does",
+  "about.s1.body": "You pick a target date (today, tomorrow, or D+2) and run a scan. The engine aggregates market signals, runs them through its twelve validation phases, then returns structured match cards and the day's top picks, each with a conviction score and — when the read is exceptionally clean — a banker. If nothing holds, the scan returns No Bet. Silence is also an answer.",
+  "about.s2.title": "The twelve phases",
+  "about.s2.body": "Time filter, soccer-rating signals, odds movement, lineup quality, bookmaker pricing, trap detection, cross-market consistency, final validation. No fabricated value, no forced intuition. If a phase fails, the fixture is dropped.",
+  "about.s3.title": "Discipline over volume",
+  "about.s3.body": "Two scans per day, for everyone. One for early kickoffs, one for the later card. Scan scarcity is deliberate: it forces selection over constant broadcasting.",
+  "about.s4.title": "Payment and access",
+  "about.s4.body": "Access via plans paid in USDT on the Tron network (TRC20). Durations range from one day to one month. If you renew before expiry, your remaining time is preserved: the new duration is added on top of your current expiry date.",
+  "about.s5.title": "What NODE_47 is not",
+  "about.s5.body": "It is not financial advice, it is not an instruction. NODE_47 is an analytical instrument — your decisions remain yours. The service is restricted to adults in jurisdictions where gambling is legal.",
+  "about.ctaTitle": "Ready to open the desk?",
+  "about.ctaBody": "Activate a USDT TRC20 plan and run your first scan in minutes.",
+
   // Footer
   "footer.tagline": "Scan. Validate. Proceed. The disciplined football market filtering engine for sharp traders.",
   "footer.product": "PRODUCT",
@@ -268,7 +306,7 @@ const en: Dict = {
   "footer.signin": "Sign in",
   "footer.signup": "Create account",
   "footer.rights": "All rights reserved.",
-  "footer.disclaimer": "Analysis tool — not betting advice. Gambling restricted to 18+.",
+  "footer.disclaimer": "Analysis tool — not financial advice, not an instruction. Gambling restricted to 18+.",
 
   // Landing
   "landing.metaTitle": "NODE_47 — The market whispers. We listen.",
