@@ -94,8 +94,6 @@ export function ScanCards({ text }: { text: string }) {
     </div>
   );
 }
-  );
-}
 
 function MatchCardView({ card }: { card: MatchCard }) {
   const dk = decisionKind(card.decision);
