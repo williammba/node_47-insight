@@ -649,8 +649,8 @@ function AdminPage() {
 
       {/* Manage user dialog */}
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
+        <DialogContent className="flex max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-lg flex-col gap-0 overflow-hidden p-0 sm:w-full">
+          <DialogHeader className="border-b border-border px-6 pb-4 pt-6">
             <DialogTitle className="font-mono">
               &gt; {t("admin.manageUser")}
             </DialogTitle>
@@ -661,6 +661,8 @@ function AdminPage() {
               )}
             </DialogDescription>
           </DialogHeader>
+
+          <div className="flex-1 overflow-y-auto px-6 py-4">
 
           {editing && (
             <div className="space-y-5 py-2">
@@ -874,8 +876,9 @@ function AdminPage() {
               </section>
             </div>
           )}
+          </div>
 
-          <DialogFooter>
+          <DialogFooter className="border-t border-border bg-background/95 px-6 py-3">
             <Button variant="ghost" onClick={() => setEditing(null)}>
               {t("common.close")}
             </Button>
