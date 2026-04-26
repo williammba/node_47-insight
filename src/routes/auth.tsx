@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { Logo } from "@/components/Logo";
+import { LogoMark } from "@/components/Logo";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
@@ -69,9 +69,18 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
-        <Link to="/" className="mb-8 flex justify-center" aria-label="NODE_47">
-          <Logo className="h-16 w-auto" />
+        <Link to="/" className="mb-8 flex flex-col items-center gap-3">
+          <LogoMark size={56} />
+          <div className="text-center">
+            <div className="font-mono text-2xl font-bold">
+              NODE<span className="text-primary">_47</span>
+            </div>
+            <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
+              Scan · Validate · Proceed
+            </div>
+          </div>
         </Link>
+
         <Card className="border-border bg-card/60 shadow-card backdrop-blur">
           <CardContent className="p-6">
             <div className="mb-6 flex rounded-md border border-border p-1">
