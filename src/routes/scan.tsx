@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { useT } from "@/lib/i18n";
 import { useServerFn } from "@tanstack/react-start";
 import { runScan } from "@/lib/scan.functions";
 import { supabase } from "@/integrations/supabase/client";
@@ -88,6 +89,7 @@ export const Route = createFileRoute("/scan")({
 });
 
 function ScanConsole() {
+  const t = useT();
   const { user, loading, hasActiveSubscription, subscriptionExpiresAt } = useAuth();
   const navigate = useNavigate();
   const runScanFn = useServerFn(runScan);
@@ -125,10 +127,10 @@ function ScanConsole() {
         toast.error(res.message);
       } else {
         setResult(res.result);
-        toast.success(`Scan complete · ${res.remaining} scan${res.remaining === 1 ? "" : "s"} left today`);
+        toast.success(`${t("scan.complete")} ${res.remaining} ${t("scan.left")}`);
       }
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Scan failed";
+      const msg = e instanceof Error ? e.message : t("scan.failed");
       setErrorBanner(msg);
       toast.error(msg);
     } finally {
@@ -154,13 +156,13 @@ function ScanConsole() {
       <main className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
         <section className="mb-8 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.3em] text-primary">
-            <span className="pulse-dot" /> Market Scanning Desk
+            <span className="pulse-dot" /> {t("scan.badge")}
           </div>
           <h1 className="mt-4 font-mono text-4xl font-bold tracking-tight sm:text-5xl">
-            SCAN. <span className="text-primary">VALIDATE.</span> PROCEED.
+            {t("scan.title1")} <span className="text-primary">{t("scan.title2")}</span> {t("scan.title3")}
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">
-            Disciplined football market scanner. Structural signals, trap detection, and clean execution only.
+            {t("scan.subtitle")}
           </p>
         </section>
 
@@ -170,14 +172,14 @@ function ScanConsole() {
               <div className="flex items-start gap-3">
                 <Crown className="mt-0.5 h-5 w-5 text-banker" />
                 <div>
-                  <p className="font-semibold text-banker">Forfait requis</p>
+                  <p className="font-semibold text-banker">{t("scan.planRequired")}</p>
                   <p className="text-sm text-muted-foreground">
-                    Activez un plan en USDT (TRC20) pour lancer un scan.
+                    {t("scan.planRequiredBody")}
                   </p>
                 </div>
               </div>
               <Link to="/subscribe">
-                <Button className="bg-banker text-banker-foreground hover:bg-banker/90">Voir les forfaits</Button>
+                <Button className="bg-banker text-banker-foreground hover:bg-banker/90">{t("scan.viewPlans")}</Button>
               </Link>
             </CardContent>
           </Card>
@@ -186,10 +188,10 @@ function ScanConsole() {
         {hasActiveSubscription && subscriptionExpiresAt && (
           <div className="mb-6 flex items-center justify-between rounded-md border border-primary/30 bg-primary/5 px-4 py-2.5 font-mono text-xs">
             <span className="flex items-center gap-2 text-primary">
-              <span className="pulse-dot" /> ACCESS GRANTED
+              <span className="pulse-dot" /> {t("scan.accessGranted")}
             </span>
             <span className="text-muted-foreground">
-              Expire {new Date(subscriptionExpiresAt).toLocaleString()}
+              {t("scan.expires")} {new Date(subscriptionExpiresAt).toLocaleString()}
             </span>
           </div>
         )}
@@ -198,18 +200,18 @@ function ScanConsole() {
           <CardContent className="p-6 sm:p-8">
             <div className="mb-5 flex items-center justify-between">
               <h2 className="font-mono text-sm uppercase tracking-[0.25em] text-muted-foreground">
-                &gt; Scan Console
+                {t("scan.consoleHeader")}
               </h2>
               <span className="font-mono text-xs text-muted-foreground">
-                {remaining}/2 scans restants
+                {remaining}/2 {t("scan.remaining")}
               </span>
             </div>
 
             <div className="mb-6 grid grid-cols-3 gap-2">
               {([
-                { v: "today", l: "Aujourd'hui" },
-                { v: "tomorrow", l: "Demain" },
-                { v: "day_after_tomorrow", l: "J+2" },
+                { v: "today", l: t("scan.today") },
+                { v: "tomorrow", l: t("scan.tomorrow") },
+                { v: "day_after_tomorrow", l: t("scan.dayAfter") },
               ] as { v: DateOption; l: string }[]).map((opt) => (
                 <button
                   key={opt.v}
@@ -234,18 +236,18 @@ function ScanConsole() {
               {scanning ? (
                 <>
                   <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  SCANNING…
+                  {t("scan.scanning")}
                 </>
               ) : !hasActiveSubscription ? (
                 <>
                   <Lock className="mr-2 h-4 w-4" />
-                  VERROUILLÉ
+                  {t("scan.locked")}
                 </>
               ) : remaining === 0 ? (
-                "LIMITE QUOTIDIENNE ATTEINTE"
+                t("scan.dailyLimit")
               ) : (
                 <>
-                  <Radar className="mr-2 h-5 w-5" />[ RUN SCAN ]
+                  <Radar className="mr-2 h-5 w-5" />{t("scan.runScan")}
                 </>
               )}
             </Button>
@@ -254,13 +256,13 @@ function ScanConsole() {
               onClick={() => {
                 setErrorBanner(null);
                 setResult(DEMO_SCAN_OUTPUT);
-                toast.success("Demo scan loaded — preview only, no quota used");
+                toast.success(t("scan.demoLoaded"));
               }}
               variant="outline"
               className="mt-3 h-10 w-full gap-2 font-mono text-xs uppercase tracking-[0.2em]"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              Load Demo Scan (preview UI)
+              {t("scan.loadDemo")}
             </Button>
 
             {scanning && (
@@ -275,7 +277,7 @@ function ScanConsole() {
                   />
                 </div>
                 <div className="px-4 py-3 font-mono text-xs text-muted-foreground">
-                  &gt; PHASE 0 → time filter… PHASE 1 → soccer-rating signals… PHASE 5 → trap detection…
+                  {t("scan.phases")}
                 </div>
               </div>
             )}
@@ -296,11 +298,10 @@ function ScanConsole() {
             <CardContent className="flex flex-col items-center gap-2 p-10 text-center">
               <Radar className="h-8 w-8 text-muted-foreground" />
               <p className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                En attente d'instruction
+                {t("scan.waiting")}
               </p>
               <p className="max-w-md text-sm text-muted-foreground">
-                Choisissez une date cible et appuyez sur [ RUN SCAN ]. Le desk filtre les marchés et renvoie
-                les match cards et top picks du jour.
+                {t("scan.waitingBody")}
               </p>
             </CardContent>
           </Card>
