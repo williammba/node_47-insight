@@ -131,7 +131,7 @@ function AdminPage() {
     setUsersLoading(true);
     try {
       const res = await listUsersFn();
-      setUsers(res.users);
+      setUsers(res?.users ?? []);
     } catch (e) {
       toast.error(await errMsg(e, "Failed to load users"));
     } finally {
