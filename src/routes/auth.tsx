@@ -31,14 +31,28 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        toast.success("Account created. You can now sign in.");
-        setMode("signin");
+
+        // If email confirmation is required, no session is returned.
+        if (!data.session) {
+          // Try to sign in immediately — works when auto-confirm is on.
+          const { error: signInErr } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+          if (signInErr) {
+            toast.success("Account created. Check your email to confirm, then sign in.");
+            setMode("signin");
+            return;
+          }
+        }
+        toast.success("Welcome to the desk.");
+        navigate({ to: "/" });
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;

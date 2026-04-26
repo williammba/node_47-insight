@@ -53,6 +53,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(sess);
       setUser(sess?.user ?? null);
       if (sess?.user) {
+        // Load role/subscription right away so /admin is reachable immediately
+        // after sign-in or sign-up, without needing a refresh.
         setTimeout(() => {
           loadMeta(sess.user.id);
         }, 0);
@@ -73,7 +75,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    return () => sub.subscription.unsubscribe();
+    // Re-check role + subscription when the tab regains focus, so admin
+    // promotions/subscription approvals propagate without a full reload.
+    const onFocus = () => {
+      supabase.auth.getSession().then(({ data: { session: s } }) => {
+        if (s?.user) loadMeta(s.user.id);
+      });
+    };
+    window.addEventListener("focus", onFocus);
+
+    return () => {
+      sub.subscription.unsubscribe();
+      window.removeEventListener("focus", onFocus);
+    };
   }, []);
 
   const signOut = async () => {
