@@ -409,10 +409,10 @@ function AdminPage() {
   return (
     <div className="min-h-screen">
       <NavBar />
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto max-w-6xl px-3 py-6 sm:px-4 sm:py-8">
         <div className="mb-6 flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-banker" />
-          <h1 className="font-mono text-2xl font-bold">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-banker" />
+          <h1 className="truncate font-mono text-xl font-bold sm:text-2xl">
             &gt; <span className="text-banker">{t("admin.deskTitle")}</span>
           </h1>
         </div>
@@ -476,8 +476,8 @@ function AdminPage() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="overflow-hidden rounded-lg border border-border">
-                <table className="w-full text-sm">
+              <div className="overflow-x-auto rounded-lg border border-border">
+                <table className="w-full min-w-[640px] text-sm">
                   <thead className="bg-secondary/40 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                     <tr>
                       <th className="px-3 py-2.5">{t("admin.thUser")}</th>
@@ -678,13 +678,13 @@ function AdminPage() {
                     <span className="font-mono text-[11px] text-nobet">{t("admin.subInactive")}</span>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Input
                     type="number"
                     min={1}
                     value={grantDays}
                     onChange={(e) => setGrantDays(e.target.value)}
-                    className="w-24"
+                    className="w-20 sm:w-24"
                   />
                   <span className="text-sm text-muted-foreground">{t("admin.days")}</span>
                   <Button

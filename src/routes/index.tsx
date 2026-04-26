@@ -57,20 +57,20 @@ function LandingPage() {
       <NavBar />
 
       <section className="relative border-b border-border">
-        <div className="mx-auto max-w-3xl px-5 py-14 sm:py-20">
-          <div className="mb-12 flex flex-wrap items-baseline gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.22em] text-primary">
+        <div className="mx-auto max-w-3xl px-4 py-12 sm:px-5 sm:py-20">
+          <div className="mb-10 flex flex-wrap items-baseline gap-x-4 gap-y-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-primary sm:mb-12 sm:gap-x-6 sm:gap-y-2 sm:text-[11px] sm:tracking-[0.22em]">
             <span>{t("landing.masthead")}</span>
             <span className="text-muted-foreground">·</span>
             <span className="text-muted-foreground">{t("landing.svp")}</span>
           </div>
 
-          <p className="mb-5 font-serif text-base italic text-primary sm:text-lg">
+          <p className="mb-4 font-serif text-base italic text-primary sm:mb-5 sm:text-lg">
             {t("landing.eyebrow")}
           </p>
 
-          <h1 className="font-serif text-[3rem] font-semibold leading-[1.02] tracking-tight sm:text-[5rem] sm:leading-[0.98]">
+          <h1 className="break-words font-serif text-[2.25rem] font-semibold leading-[1.05] tracking-tight sm:text-[3.5rem] sm:leading-[1.02] lg:text-[5rem] lg:leading-[0.98]">
             {t("landing.heroPart1")}{" "}
-            <span className="italic text-primary underline decoration-primary/70 decoration-[3px] underline-offset-[10px]">
+            <span className="italic text-primary underline decoration-primary/70 decoration-[2px] underline-offset-[6px] sm:decoration-[3px] sm:underline-offset-[10px]">
               {t("landing.heroWhispers")}
             </span>
             {t("landing.heroPart2")}
@@ -111,10 +111,10 @@ function LandingPage() {
       </section>
 
       <section id="pricing" className="border-b border-border">
-        <div className="mx-auto max-w-3xl px-5 py-16 sm:py-20">
+        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-5 sm:py-20">
           <div className="text-center">
-            <p className="font-mono text-sm tracking-[0.25em] text-primary">{t("landing.pricing")}</p>
-            <h2 className="mt-4 font-serif text-4xl font-semibold leading-tight sm:text-5xl">
+            <p className="font-mono text-xs tracking-[0.25em] text-primary sm:text-sm">{t("landing.pricing")}</p>
+            <h2 className="mt-4 break-words font-serif text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl">
               {t("landing.pricingTitle")}
             </h2>
             <p className="mt-5 font-serif text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -152,11 +152,11 @@ function LandingPage() {
                   {p.label}
                 </p>
 
-                <div className="mt-3 flex items-baseline gap-3">
-                  <span className="font-mono text-5xl font-bold tracking-tight text-foreground">
+                <div className="mt-3 flex flex-wrap items-baseline gap-2 sm:gap-3">
+                  <span className="font-mono text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
                     {p.amount_usdt}
                   </span>
-                  <span className="font-mono text-2xl font-semibold text-foreground">USDT</span>
+                  <span className="font-mono text-xl font-semibold text-foreground sm:text-2xl">USDT</span>
                 </div>
 
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -191,15 +191,15 @@ function LandingPage() {
       </section>
 
       <section id="faq" className="border-b border-border">
-        <div className="mx-auto max-w-3xl px-5 py-16 sm:py-20">
+        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-5 sm:py-20">
           <div className="text-center">
-            <p className="font-mono text-sm tracking-[0.25em] text-primary">{t("landing.notes")}</p>
-            <h2 className="mt-5 font-serif text-5xl font-semibold leading-[1.05] sm:text-6xl">
+            <p className="font-mono text-xs tracking-[0.25em] text-primary sm:text-sm">{t("landing.notes")}</p>
+            <h2 className="mt-5 break-words font-serif text-3xl font-semibold leading-[1.1] sm:text-5xl lg:text-6xl">
               {t("landing.notesTitle")}
             </h2>
           </div>
 
-          <div className="mt-12">
+          <div className="mt-10 sm:mt-12">
             <div className="border-t border-border" />
             {FAQ.map((item, i) => {
               const open = openFaq === i;
@@ -207,9 +207,9 @@ function LandingPage() {
                 <div key={i} className="border-b border-border">
                   <button
                     onClick={() => setOpenFaq(open ? null : i)}
-                    className="flex w-full items-start justify-between gap-4 py-6 text-left transition hover:opacity-90"
+                    className="flex w-full items-start justify-between gap-3 py-5 text-left transition hover:opacity-90 sm:gap-4 sm:py-6"
                   >
-                    <h3 className="font-serif text-2xl font-medium leading-snug text-foreground sm:text-[28px]">
+                    <h3 className="break-words font-serif text-xl font-medium leading-snug text-foreground sm:text-2xl md:text-[28px]">
                       {item.q}
                     </h3>
                     <ChevronDown
@@ -219,8 +219,8 @@ function LandingPage() {
                     />
                   </button>
                   {open && (
-                    <div className="pb-7 pr-10">
-                      <p className="font-serif text-lg italic leading-relaxed text-muted-foreground">
+                    <div className="pb-6 pr-2 sm:pb-7 sm:pr-10">
+                      <p className="font-serif text-base italic leading-relaxed text-muted-foreground sm:text-lg">
                         {item.a}
                       </p>
                     </div>
