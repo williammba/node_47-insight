@@ -500,13 +500,13 @@ function SubscribePage() {
               {requests.map((r) => (
                 <div
                   key={r.id}
-                  className="flex items-center justify-between rounded-md border border-border bg-card/60 px-4 py-3 text-sm"
+                  className="flex flex-col gap-2 rounded-md border border-border bg-card/60 px-3 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-4"
                 >
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <div className="font-medium">
                       {r.plan} · {r.amount_usdt} USDT
                     </div>
-                    <div className="font-mono text-[11px] text-muted-foreground">
+                    <div className="break-all font-mono text-[11px] text-muted-foreground">
                       {new Date(r.created_at).toLocaleString()} · TX:{" "}
                       {r.tx_hash.slice(0, 10)}…{r.tx_hash.slice(-6)}
                     </div>
@@ -514,7 +514,9 @@ function SubscribePage() {
                       <div className="mt-1 text-[11px] text-muted-foreground">{t("sub.note")} {r.admin_note}</div>
                     )}
                   </div>
-                  <StatusBadge status={r.status} />
+                  <div className="shrink-0 self-start sm:self-auto">
+                    <StatusBadge status={r.status} />
+                  </div>
                 </div>
               ))}
             </div>
