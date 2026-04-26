@@ -2,7 +2,13 @@ import { createContext, useContext, useEffect, useRef, useState, ReactNode } fro
 import { supabase } from "@/integrations/supabase/client";
 import type { Session, User } from "@supabase/supabase-js";
 import { claimDevice } from "@/lib/device.functions";
-import { getOrCreateDeviceId, getUserAgent } from "@/lib/device";
+import {
+  getOrCreateDeviceId,
+  getUserAgent,
+  getDeviceToken,
+  setDeviceToken,
+  clearDeviceToken,
+} from "@/lib/device";
 import { toast } from "sonner";
 
 interface AuthContextType {
@@ -62,16 +68,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const deviceId = getOrCreateDeviceId();
       const userAgent = getUserAgent();
-      const res = await claimDevice({ data: { deviceId, userAgent } });
+      const deviceToken = getDeviceToken();
+      const res = await claimDevice({ data: { deviceId, userAgent, deviceToken } });
       if (!res.ok) {
         const hours = Math.max(1, Math.ceil(res.waitHours));
         toast.error(
           `Ce compte est déjà actif sur un autre appareil. Changement possible dans ~${hours}h.`,
           { duration: 8000 }
         );
+        clearDeviceToken();
         await supabase.auth.signOut();
         return false;
       }
+      // Persist server-issued signed token so future claims can prove identity.
+      // If localStorage is cleared, this token is lost and the device is auto-invalidated.
+      if (res.token) setDeviceToken(res.token);
       claimedRef.current = uid;
       return true;
     } catch (e) {
