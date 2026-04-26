@@ -73,10 +73,6 @@ function SubscribePage() {
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const ss = String(secondsLeft % 60).padStart(2, "0");
 
-  useEffect(() => {
-    if (!loading && !user) navigate({ to: "/auth" });
-  }, [user, loading, navigate]);
-
   const loadRequests = async () => {
     if (!user) return;
     const { data } = await supabase
