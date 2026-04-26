@@ -54,7 +54,7 @@ interface PaymentRequest {
 
 function SubscribePage() {
   const t = useT();
-  const { user, loading, hasActiveSubscription, subscriptionExpiresAt, refresh } = useAuth();
+  const { user, loading, hasActiveSubscription, subscriptionExpiresAt, subscriptionPlan, refresh } = useAuth();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<Plan | null>(null);
   const [txHash, setTxHash] = useState("");
