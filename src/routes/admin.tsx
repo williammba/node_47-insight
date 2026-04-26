@@ -59,7 +59,18 @@ async function errMsg(e: unknown, fallback: string): Promise<string> {
     } catch {
       return `${e.status} ${e.statusText || fallback}`;
     }
+}
+
+function formatWaitHours(hours: number): string {
+  if (hours <= 0) return "0h";
+  if (hours < 1) {
+    const mins = Math.max(1, Math.ceil(hours * 60));
+    return `${mins} min`;
   }
+  const h = Math.floor(hours);
+  const m = Math.round((hours - h) * 60);
+  if (m === 0) return `${h}h`;
+  return `${h}h ${m}min`;
   if (e instanceof Error) return e.message;
   return fallback;
 }
