@@ -28,6 +28,7 @@ import {
   Crown,
   ShieldOff,
   Activity,
+  Lock,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -97,8 +98,7 @@ function AdminPage() {
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/auth" });
-    if (!loading && user && !isAdmin) navigate({ to: "/" });
-  }, [user, loading, isAdmin, navigate]);
+  }, [user, loading, navigate]);
 
   const loadPayments = async () => {
     const { data } = await supabase
@@ -270,10 +270,46 @@ function AdminPage() {
     }
   };
 
-  if (loading || !user || !isAdmin) {
+  if (loading || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen">
+        <NavBar />
+        <main className="mx-auto flex max-w-md flex-col items-center px-4 py-24 text-center">
+          <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-nobet/40 bg-nobet/10">
+            <Lock className="h-7 w-7 text-nobet" />
+          </div>
+          <h1 className="font-mono text-2xl font-bold uppercase tracking-tight">
+            Access denied
+          </h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            The Admin Desk is restricted to operators with the{" "}
+            <span className="font-mono text-foreground">admin</span> role.
+            Your current account does not have access.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <Button onClick={() => navigate({ to: "/" })} className="gradient-signal text-primary-foreground">
+              Return to desk
+            </Button>
+            <Button
+              variant="outline"
+              onClick={async () => {
+                await refresh();
+                toast.success("Access re-synced");
+              }}
+            >
+              Refresh my access
+            </Button>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }
