@@ -1,6 +1,9 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session, User } from "@supabase/supabase-js";
+import { claimDevice } from "@/lib/device.functions";
+import { getOrCreateDeviceId, getUserAgent } from "@/lib/device";
+import { toast } from "sonner";
 
 interface AuthContextType {
   user: User | null;
