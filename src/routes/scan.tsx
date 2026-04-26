@@ -202,17 +202,17 @@ function ScanConsole() {
         )}
 
         <Card className="mb-6 overflow-hidden border-border bg-card/60 shadow-card backdrop-blur">
-          <CardContent className="p-6 sm:p-8">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="font-mono text-sm uppercase tracking-[0.25em] text-muted-foreground">
+          <CardContent className="p-4 sm:p-6 md:p-8">
+            <div className="mb-5 flex items-center justify-between gap-2">
+              <h2 className="truncate font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground sm:text-sm sm:tracking-[0.25em]">
                 {t("scan.consoleHeader")}
               </h2>
-              <span className="font-mono text-xs text-muted-foreground">
+              <span className="shrink-0 font-mono text-xs text-muted-foreground">
                 {remaining}/2 {t("scan.remaining")}
               </span>
             </div>
 
-            <div className="mb-6 grid grid-cols-3 gap-2">
+            <div className="mb-6 grid grid-cols-3 gap-1.5 sm:gap-2">
               {([
                 { v: "today", l: t("scan.today") },
                 { v: "tomorrow", l: t("scan.tomorrow") },
@@ -222,7 +222,7 @@ function ScanConsole() {
                   key={opt.v}
                   onClick={() => setDateOpt(opt.v)}
                   disabled={scanning}
-                  className={`rounded-md border px-3 py-3 font-mono text-xs uppercase tracking-wider transition ${
+                  className={`break-words rounded-md border px-2 py-2.5 font-mono text-[10px] uppercase tracking-wider transition sm:px-3 sm:py-3 sm:text-xs ${
                     dateOpt === opt.v
                       ? "border-primary bg-primary/10 text-primary shadow-glow"
                       : "border-border bg-secondary/40 text-muted-foreground hover:border-border hover:text-foreground"
@@ -236,7 +236,7 @@ function ScanConsole() {
             <Button
               onClick={handleScan}
               disabled={!canScan}
-              className="h-14 w-full gradient-signal font-mono text-base font-bold uppercase tracking-[0.25em] text-primary-foreground shadow-glow disabled:opacity-50"
+              className="h-12 w-full gradient-signal font-mono text-sm font-bold uppercase tracking-[0.2em] text-primary-foreground shadow-glow disabled:opacity-50 sm:h-14 sm:text-base sm:tracking-[0.25em]"
             >
               {scanning ? (
                 <>
