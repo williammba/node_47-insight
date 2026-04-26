@@ -133,7 +133,7 @@ function AdminPage() {
       const res = await listUsersFn();
       setUsers(res.users);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to load users");
+      toast.error(await errMsg(e, "Failed to load users"));
     } finally {
       setUsersLoading(false);
     }
@@ -184,7 +184,7 @@ function AdminPage() {
       toast.success(`Request ${decision}`);
       await Promise.all([loadPayments(), loadUsers()]);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Action failed");
+      toast.error(await errMsg(e, "Action failed"));
     } finally {
       setBusy(null);
     }
@@ -210,7 +210,7 @@ function AdminPage() {
       await loadUsers();
       setEditing((prev) => (prev ? { ...prev, scans_today: n } : prev));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
+      toast.error(await errMsg(e, "Failed"));
     } finally {
       setDialogBusy(false);
     }
@@ -231,7 +231,7 @@ function AdminPage() {
       const updated = (await listUsersFn()).users.find((x) => x.user_id === editing.user_id);
       if (updated) setEditing(updated);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
+      toast.error(await errMsg(e, "Failed"));
     } finally {
       setDialogBusy(false);
     }
@@ -247,7 +247,7 @@ function AdminPage() {
       await loadUsers();
       setEditing((prev) => (prev ? { ...prev, active_subscription: null } : prev));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
+      toast.error(await errMsg(e, "Failed"));
     } finally {
       setDialogBusy(false);
     }
@@ -266,7 +266,7 @@ function AdminPage() {
       }
       if (target.user_id === user?.id) await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
+      toast.error(await errMsg(e, "Failed"));
     }
   };
 
