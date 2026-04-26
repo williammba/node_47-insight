@@ -356,7 +356,7 @@ SCAN. VALIDATE. PROCEED.` as const;
  * The build will fail if these two no longer match.
  */
 export const EXPECTED_SYSTEM_PROMPT_SHA256 =
-  "8570d69d1561cb8464ae0dbbb229de9b98ee7d327e7d0d36cb8f20996194f9bd";
+  "7fbbc508d90bbb6751b5ace4be87fae601c3dc2864f673237e438d8b4b51e2eb";
 
 // Freeze the export at runtime so accidental reassignment throws in strict mode.
 Object.freeze({ SYSTEM_PROMPT, EXPECTED_SYSTEM_PROMPT_SHA256 });
