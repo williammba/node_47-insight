@@ -43,6 +43,19 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
+async function errMsg(e: unknown, fallback: string): Promise<string> {
+  if (e instanceof Response) {
+    try {
+      const body = await e.clone().json();
+      return body?.error ?? `${e.status} ${e.statusText}`;
+    } catch {
+      return `${e.status} ${e.statusText || fallback}`;
+    }
+  }
+  if (e instanceof Error) return e.message;
+  return fallback;
+}
+
 interface PR {
   id: string;
   user_id: string;
