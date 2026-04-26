@@ -38,6 +38,24 @@ const fr: Dict = {
   "nav.noActiveSub": "Aucun abonnement actif",
   "nav.refreshFailed": "Échec de l'actualisation",
 
+  // About
+  "about.eyebrow": "À PROPOS DE NODE_47",
+  "about.title1": "Un desk de scan,",
+  "about.title2": "pas un oracle.",
+  "about.lede": "NODE_47 est un moteur d'analyse des marchés football. Il scanne les fixtures du jour, applique douze phases de filtrage strictes — timing, cotes, mouvement de marché, lineup, pricing bookmaker, détection de pièges — et ne renvoie que ce qui survit. Tout le reste est rejeté en silence.",
+  "about.s1.title": "Ce que fait l'application",
+  "about.s1.body": "Vous choisissez une date cible (aujourd'hui, demain, ou J+2) et lancez un scan. Le moteur agrège les signaux de marché, les croise avec ses douze phases de validation, puis renvoie des match cards structurées et les top picks du jour, accompagnés d'un score de conviction et — quand la lecture est très claire — d'un banker. Si rien ne tient, le scan affiche No Bet. Le silence est aussi une réponse.",
+  "about.s2.title": "Les douze phases",
+  "about.s2.body": "Filtre temporel, signaux soccer-rating, mouvement de cotes, qualité de lineup, pricing bookmaker, détection de pièges, cohérence cross-market, validation finale. Aucune valeur fabriquée, aucune intuition forcée. Si une phase échoue, le fixture est éliminé.",
+  "about.s3.title": "Discipline plutôt que volume",
+  "about.s3.body": "Deux scans par jour, pour tous. Un pour les premiers coups d'envoi, un pour la carte tardive. La rareté du scan est volontaire : elle force la sélection plutôt que la diffusion permanente.",
+  "about.s4.title": "Paiement et accès",
+  "about.s4.body": "Accès par forfait en USDT sur le réseau Tron (TRC20). Les durées vont d'une journée à un mois. Si vous renouvelez avant l'expiration, votre temps restant est conservé : la nouvelle durée s'ajoute à votre date d'expiration en cours.",
+  "about.s5.title": "Ce que NODE_47 n'est pas",
+  "about.s5.body": "Ce n'est pas un conseil financier, ce n'est pas une instruction. NODE_47 est un instrument analytique — vos décisions vous appartiennent. Le service est réservé aux personnes majeures dans une juridiction où le jeu est légal.",
+  "about.ctaTitle": "Prêt à ouvrir le desk ?",
+  "about.ctaBody": "Activez un forfait en USDT TRC20 et lancez votre premier scan en quelques minutes.",
+
   // Footer
   "footer.tagline": "Scan. Validate. Proceed. Le moteur de filtrage des marchés football pour traders disciplinés.",
   "footer.product": "PRODUIT",
