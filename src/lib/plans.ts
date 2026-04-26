@@ -21,7 +21,7 @@ export const PLANS: Plan[] = [
     amount_usdt: 2,
     fcfa: "≈ 1 000 FCFA",
     duration_label: "24 heures",
-    perks: ["2 scans / jour", "Accès complet au moteur", "Support par e-mail"],
+    perks: ["2 scans / jour", "Accès complet au moteur"],
   },
   {
     id: "3d",
