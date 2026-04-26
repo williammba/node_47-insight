@@ -34,6 +34,42 @@ function SubscribePage() {
   const [txHash, setTxHash] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [requests, setRequests] = useState<PaymentRequest[]>([]);
+  const PAYMENT_WINDOW_SECONDS = 15 * 60;
+  const [deadline, setDeadline] = useState<number | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState<number>(PAYMENT_WINDOW_SECONDS);
+
+  // Start / reset countdown when a plan is selected
+  useEffect(() => {
+    if (!selected) {
+      setDeadline(null);
+      setSecondsLeft(PAYMENT_WINDOW_SECONDS);
+      return;
+    }
+    const end = Date.now() + PAYMENT_WINDOW_SECONDS * 1000;
+    setDeadline(end);
+    setSecondsLeft(PAYMENT_WINDOW_SECONDS);
+  }, [selected?.id]);
+
+  // Tick every second
+  useEffect(() => {
+    if (!deadline) return;
+    const tick = () => {
+      const left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
+      setSecondsLeft(left);
+      if (left === 0) {
+        toast.error("Délai de paiement expiré. Veuillez sélectionner à nouveau un plan.");
+        setSelected(null);
+        setTxHash("");
+      }
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [deadline]);
+
+  const expired = selected !== null && secondsLeft <= 0;
+  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+  const ss = String(secondsLeft % 60).padStart(2, "0");
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/auth" });
