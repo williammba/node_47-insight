@@ -436,7 +436,7 @@ function AdminPage() {
                                 {u.active_subscription.plan}
                               </div>
                               <div className="text-[11px] text-muted-foreground">
-                                until {new Date(u.active_subscription.expires_at).toLocaleDateString()}
+                                {t("admin.until")} {new Date(u.active_subscription.expires_at).toLocaleDateString()}
                               </div>
                             </div>
                           ) : (
