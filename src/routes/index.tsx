@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { runScan } from "@/lib/scan.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { NavBar, Footer } from "@/components/NavBar";
+import { ScanCards } from "@/components/ScanCards";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, Radar, Crown, Lock, AlertCircle } from "lucide-react";
@@ -211,7 +212,7 @@ function Index() {
         </Card>
 
         {/* Result */}
-        {result && <ScanResult text={result} />}
+        {result && <ScanCards text={result} />}
 
         {!result && !scanning && (
           <Card className="border-dashed border-border bg-transparent">
@@ -234,35 +235,3 @@ function Index() {
   );
 }
 
-function ScanResult({ text }: { text: string }) {
-  // Decision colour highlighting
-  const lines = text.split("\n");
-  return (
-    <Card className="overflow-hidden border-border bg-card/80 shadow-card backdrop-blur">
-      <div className="flex items-center justify-between border-b border-border bg-secondary/40 px-4 py-2.5">
-        <span className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
-          &gt; Scan Output
-        </span>
-        <span className="font-mono text-[10px] text-muted-foreground">
-          {new Date().toLocaleString()}
-        </span>
-      </div>
-      <CardContent className="p-0">
-        <pre className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words p-5 font-mono text-[13px] leading-relaxed">
-          {lines.map((line, i) => {
-            let cls = "";
-            if (/✅\s*Decision:\s*BET\b/i.test(line) || /BANKER/i.test(line)) cls = "text-bet font-bold";
-            else if (/✅\s*Decision:\s*NO BET\b/i.test(line) || /NO BET/i.test(line)) cls = "text-nobet font-bold";
-            else if (/🥇|🥈|🥉|TOP PICKS/i.test(line)) cls = "text-banker font-bold";
-            else if (/^🎯|MATCH CARD/i.test(line)) cls = "text-primary font-bold";
-            return (
-              <div key={i} className={cls}>
-                {line || "\u00A0"}
-              </div>
-            );
-          })}
-        </pre>
-      </CardContent>
-    </Card>
-  );
-}
