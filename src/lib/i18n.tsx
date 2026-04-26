@@ -49,6 +49,10 @@ const fr: Dict = {
   "device.lastSeen": "Dernière activité",
   "device.statusTitle": "Statut de mon appareil",
   "device.refresh": "Actualiser le statut",
+  "device.fingerprint": "Empreinte appareil",
+  "device.canSwitchNow": "Vous pouvez changer d'appareil dès maintenant.",
+  "device.switchIn": "Changement d'appareil possible dans",
+  "device.noDeviceFingerprint": "Aucun appareil enregistré. Cet appareil sera verrouillé 48h dès la prochaine connexion.",
 
   // Admin device section
   "admin.deviceSection": "Appareil de l'utilisateur",
