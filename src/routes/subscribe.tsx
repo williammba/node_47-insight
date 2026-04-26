@@ -1,0 +1,251 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
+import { NavBar, Footer } from "@/components/NavBar";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { PLANS, USDT_WALLET, type Plan } from "@/lib/plans";
+import { toast } from "sonner";
+import { Copy, Crown, Loader2, CheckCircle2, Clock, XCircle } from "lucide-react";
+
+export const Route = createFileRoute("/subscribe")({
+  component: SubscribePage,
+});
+
+interface PaymentRequest {
+  id: string;
+  plan: string;
+  amount_usdt: number;
+  duration_days: number;
+  tx_hash: string;
+  status: string;
+  admin_note: string | null;
+  created_at: string;
+}
+
+function SubscribePage() {
+  const { user, loading, hasActiveSubscription, subscriptionExpiresAt, refresh } = useAuth();
+  const navigate = useNavigate();
+  const [selected, setSelected] = useState<Plan | null>(null);
+  const [txHash, setTxHash] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [requests, setRequests] = useState<PaymentRequest[]>([]);
+
+  useEffect(() => {
+    if (!loading && !user) navigate({ to: "/auth" });
+  }, [user, loading, navigate]);
+
+  const loadRequests = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("payment_requests")
+      .select("id, plan, amount_usdt, duration_days, tx_hash, status, admin_note, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+    setRequests(data ?? []);
+  };
+
+  useEffect(() => {
+    loadRequests();
+  }, [user]);
+
+  const copy = () => {
+    navigator.clipboard.writeText(USDT_WALLET);
+    toast.success("Wallet copied");
+  };
+
+  const submitTx = async () => {
+    if (!user || !selected || !txHash.trim()) return;
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.from("payment_requests").insert({
+        user_id: user.id,
+        plan: selected.label,
+        amount_usdt: selected.amount_usdt,
+        duration_days: selected.duration_days,
+        tx_hash: txHash.trim(),
+        status: "pending",
+      });
+      if (error) throw error;
+      toast.success("Payment submitted. Awaiting validation.");
+      setTxHash("");
+      setSelected(null);
+      await loadRequests();
+      await refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Submission failed");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading || !user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen">
+      <NavBar />
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+        <div className="mb-8 text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-banker/40 bg-banker/5 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.3em] text-banker">
+            <Crown className="h-3 w-3" /> ACCESS PLANS
+          </div>
+          <h1 className="mt-3 font-mono text-3xl font-bold sm:text-4xl">Activate the desk</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Pay in USDT (TRC20). All plans grant 2 scans per day.
+          </p>
+        </div>
+
+        {hasActiveSubscription && (
+          <div className="mx-auto mb-8 max-w-md rounded-md border border-primary/30 bg-primary/5 px-4 py-3 text-center font-mono text-xs">
+            <span className="text-primary">ACTIVE</span> · expires{" "}
+            <span className="text-foreground">{new Date(subscriptionExpiresAt!).toLocaleString()}</span>
+          </div>
+        )}
+
+        {/* Plans */}
+        <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {PLANS.map((p) => {
+            const isSel = selected?.id === p.id;
+            return (
+              <button
+                key={p.id}
+                onClick={() => setSelected(p)}
+                className={`relative rounded-lg border p-5 text-left transition ${
+                  isSel
+                    ? "border-primary bg-primary/10 shadow-glow"
+                    : p.highlight
+                      ? "border-banker/50 bg-banker/5 hover:border-banker"
+                      : "border-border bg-card hover:border-primary/40"
+                }`}
+              >
+                {p.highlight && (
+                  <span className="absolute -top-2 right-3 rounded-full bg-banker px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-banker-foreground">
+                    POPULAR
+                  </span>
+                )}
+                <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">{p.label}</div>
+                <div className="mt-2 font-mono text-3xl font-bold">
+                  {p.amount_usdt}
+                  <span className="ml-1 text-sm text-muted-foreground">USDT</span>
+                </div>
+                <div className="mt-1 text-xs text-muted-foreground">{p.duration_days}-day access</div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Payment instructions */}
+        {selected && (
+          <Card className="mb-8 border-primary/30 bg-card/80 shadow-card">
+            <CardContent className="space-y-5 p-6">
+              <div>
+                <div className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">Step 1</div>
+                <p className="mt-1 text-sm">
+                  Send <span className="font-mono font-bold text-primary">{selected.amount_usdt} USDT</span> via
+                  the <span className="font-mono">TRC20</span> network to the address below.
+                </p>
+              </div>
+
+              <div className="rounded-md border border-border bg-secondary/40 p-3">
+                <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  USDT TRC20 Wallet
+                </div>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 break-all font-mono text-xs sm:text-sm">{USDT_WALLET}</code>
+                  <Button size="sm" variant="ghost" onClick={copy}>
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <div>
+                <div className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">Step 2</div>
+                <p className="mt-1 text-sm">Paste the transaction hash. The desk validates it manually.</p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="tx">Transaction hash (TXID)</Label>
+                <Input
+                  id="tx"
+                  value={txHash}
+                  onChange={(e) => setTxHash(e.target.value)}
+                  placeholder="e.g. 7a23…f9c4"
+                  className="font-mono text-xs"
+                />
+              </div>
+
+              <Button
+                onClick={submitTx}
+                disabled={submitting || txHash.trim().length < 10}
+                className="w-full gradient-signal text-primary-foreground"
+              >
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "SUBMIT FOR VALIDATION"}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* History */}
+        {requests.length > 0 && (
+          <section>
+            <h2 className="mb-3 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
+              &gt; Your payment requests
+            </h2>
+            <div className="space-y-2">
+              {requests.map((r) => (
+                <div
+                  key={r.id}
+                  className="flex items-center justify-between rounded-md border border-border bg-card/60 px-4 py-3 text-sm"
+                >
+                  <div>
+                    <div className="font-medium">
+                      {r.plan} · {r.amount_usdt} USDT
+                    </div>
+                    <div className="font-mono text-[11px] text-muted-foreground">
+                      {new Date(r.created_at).toLocaleString()} · TX:{" "}
+                      {r.tx_hash.slice(0, 10)}…{r.tx_hash.slice(-6)}
+                    </div>
+                    {r.admin_note && (
+                      <div className="mt-1 text-[11px] text-muted-foreground">Note: {r.admin_note}</div>
+                    )}
+                  </div>
+                  <StatusBadge status={r.status} />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function StatusBadge({ status }: { status: string }) {
+  if (status === "approved")
+    return (
+      <span className="inline-flex items-center gap-1 rounded-md border border-bet/40 bg-bet/10 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-bet">
+        <CheckCircle2 className="h-3 w-3" /> Approved
+      </span>
+    );
+  if (status === "rejected")
+    return (
+      <span className="inline-flex items-center gap-1 rounded-md border border-nobet/40 bg-nobet/10 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-nobet">
+        <XCircle className="h-3 w-3" /> Rejected
+      </span>
+    );
+  return (
+    <span className="inline-flex items-center gap-1 rounded-md border border-banker/40 bg-banker/10 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-banker">
+      <Clock className="h-3 w-3" /> Pending
+    </span>
+  );
+}
