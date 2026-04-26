@@ -409,10 +409,10 @@ function AdminPage() {
   return (
     <div className="min-h-screen">
       <NavBar />
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto max-w-6xl px-3 py-6 sm:px-4 sm:py-8">
         <div className="mb-6 flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-banker" />
-          <h1 className="font-mono text-2xl font-bold">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-banker" />
+          <h1 className="truncate font-mono text-xl font-bold sm:text-2xl">
             &gt; <span className="text-banker">{t("admin.deskTitle")}</span>
           </h1>
         </div>
