@@ -25,9 +25,20 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const resumeAfterLogin = () => {
+    try {
+      const pending = typeof window !== "undefined" ? window.sessionStorage.getItem("node47.pendingPlan") : null;
+      if (pending) {
+        navigate({ to: "/subscribe" });
+        return;
+      }
+    } catch {}
+    navigate({ to: "/" });
+  };
+
   useEffect(() => {
-    if (!loading && user) navigate({ to: "/" });
-  }, [user, loading, navigate]);
+    if (!loading && user) resumeAfterLogin();
+  }, [user, loading]);
 
   const handle = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,12 +64,12 @@ function AuthPage() {
           }
         }
         toast.success(t("auth.welcome"));
-        navigate({ to: "/" });
+        resumeAfterLogin();
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         toast.success(t("auth.welcome"));
-        navigate({ to: "/" });
+        resumeAfterLogin();
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("auth.failed"));
