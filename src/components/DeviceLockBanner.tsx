@@ -49,9 +49,8 @@ export function DeviceLockBanner({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => {
     load();
-    // refresh every 5 minutes while mounted
-    const id = window.setInterval(load, 5 * 60_000);
-    return () => window.clearInterval(id);
+    // No background polling: re-fetch only via the manual refresh button
+    // or when the component is remounted (route change). Keeps the UI fast.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 

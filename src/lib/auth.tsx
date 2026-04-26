@@ -62,9 +62,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const claimedRef = useRef<string | null>(null);
+  const lastClaimAtRef = useRef<number>(0);
 
-  const enforceDevice = async (uid: string) => {
-    if (claimedRef.current === uid) return true;
+  // Re-claim at most once every 10 minutes (skip on tab focus spam).
+  const CLAIM_THROTTLE_MS = 10 * 60_000;
+
+  const enforceDevice = async (uid: string, opts: { force?: boolean } = {}) => {
+    const now = Date.now();
+    if (
+      !opts.force &&
+      claimedRef.current === uid &&
+      now - lastClaimAtRef.current < CLAIM_THROTTLE_MS
+    ) {
+      return true;
+    }
     try {
       const deviceId = getOrCreateDeviceId();
       const userAgent = getUserAgent();
@@ -97,6 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // If localStorage is cleared, this token is lost and the device is auto-invalidated.
       if (res.token) setDeviceToken(res.token);
       claimedRef.current = uid;
+      lastClaimAtRef.current = Date.now();
       return true;
     } catch (e) {
       console.error("[device] enforce failed", e);
@@ -105,47 +117,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, sess) => {
+    let bootstrapped = false;
+
+    const handleSession = async (sess: Session | null, source: "init" | "auth-event") => {
       setSession(sess);
       setUser(sess?.user ?? null);
       if (sess?.user) {
         const uid = sess.user.id;
-        setTimeout(async () => {
-          const ok = await enforceDevice(uid);
-          if (ok) loadMeta(uid);
-        }, 0);
+        // Skip the redundant enforce on the auth-event that fires right after init.
+        if (source === "auth-event" && claimedRef.current === uid) {
+          if (source === "auth-event") loadMeta(uid);
+          return;
+        }
+        const ok = await enforceDevice(uid);
+        if (ok) loadMeta(uid);
       } else {
         claimedRef.current = null;
+        lastClaimAtRef.current = 0;
         setIsAdmin(false);
         setHasActiveSubscription(false);
         setSubscriptionExpiresAt(null);
         setSubscriptionPlan(null);
       }
+    };
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, sess) => {
+      // Defer to next tick so we never block the auth callback.
+      setTimeout(() => {
+        if (!bootstrapped) return; // initial load handles it
+        handleSession(sess, "auth-event");
+      }, 0);
     });
 
     supabase.auth.getSession().then(async ({ data: { session: sess } }) => {
-      setSession(sess);
-      setUser(sess?.user ?? null);
-      if (sess?.user) {
-        const ok = await enforceDevice(sess.user.id);
-        if (ok) {
-          await loadMeta(sess.user.id);
-        }
-        setLoading(false);
-      } else {
-        setLoading(false);
-      }
+      await handleSession(sess, "init");
+      bootstrapped = true;
+      setLoading(false);
     });
 
-    // Re-check role + subscription when the tab regains focus, so admin
-    // promotions/subscription approvals propagate without a full reload.
-    // Also re-claim the device to refresh last_seen_at.
+    // Re-check role + subscription when the tab regains focus.
+    // Throttle to avoid hammering the server: only re-load metadata
+    // if it's been more than 60s since last focus refresh.
+    let lastFocusAt = 0;
     const onFocus = () => {
-      supabase.auth.getSession().then(async ({ data: { session: s } }) => {
-        if (s?.user) {
-          const ok = await enforceDevice(s.user.id);
-          if (ok) loadMeta(s.user.id);
-        }
+      const now = Date.now();
+      if (now - lastFocusAt < 60_000) return;
+      lastFocusAt = now;
+      supabase.auth.getSession().then(({ data: { session: s } }) => {
+        if (s?.user) loadMeta(s.user.id);
       });
     };
     window.addEventListener("focus", onFocus);
