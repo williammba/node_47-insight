@@ -58,13 +58,13 @@ export function NavBar() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <Link to="/" className="flex items-center gap-3">
-          <LogoMark size={36} />
+        <Link to="/" className="flex items-center gap-2.5 sm:gap-3">
+          <LogoMark size={32} />
           <div className="leading-tight">
-            <div className="font-mono text-base font-bold tracking-tight sm:text-lg">
+            <div className="font-mono text-sm font-bold tracking-tight sm:text-base">
               NODE<span className="text-primary">_47</span>
             </div>
-            <div className="font-mono text-[9px] uppercase tracking-[0.25em] text-muted-foreground">
+            <div className="whitespace-nowrap font-mono text-[8px] uppercase tracking-[0.22em] text-muted-foreground sm:text-[9px]">
               Fusion Engine
             </div>
           </div>
