@@ -1,6 +1,9 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Session, User } from "@supabase/supabase-js";
+import { claimDevice } from "@/lib/device.functions";
+import { getOrCreateDeviceId, getUserAgent } from "@/lib/device";
+import { toast } from "sonner";
 
 interface AuthContextType {
   user: User | null;
@@ -52,17 +55,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (user) await loadMeta(user.id);
   };
 
+  const claimedRef = useRef<string | null>(null);
+
+  const enforceDevice = async (uid: string) => {
+    if (claimedRef.current === uid) return true;
+    try {
+      const deviceId = getOrCreateDeviceId();
+      const userAgent = getUserAgent();
+      const res = await claimDevice({ data: { deviceId, userAgent } });
+      if (!res.ok) {
+        const hours = Math.max(1, Math.ceil(res.waitHours));
+        toast.error(
+          `Ce compte est déjà actif sur un autre appareil. Changement possible dans ~${hours}h.`,
+          { duration: 8000 }
+        );
+        await supabase.auth.signOut();
+        return false;
+      }
+      claimedRef.current = uid;
+      return true;
+    } catch (e) {
+      console.error("[device] enforce failed", e);
+      return true;
+    }
+  };
+
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, sess) => {
       setSession(sess);
       setUser(sess?.user ?? null);
       if (sess?.user) {
-        // Load role/subscription right away so /admin is reachable immediately
-        // after sign-in or sign-up, without needing a refresh.
-        setTimeout(() => {
-          loadMeta(sess.user.id);
+        const uid = sess.user.id;
+        setTimeout(async () => {
+          const ok = await enforceDevice(uid);
+          if (ok) loadMeta(uid);
         }, 0);
       } else {
+        claimedRef.current = null;
         setIsAdmin(false);
         setHasActiveSubscription(false);
         setSubscriptionExpiresAt(null);
@@ -70,11 +99,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    supabase.auth.getSession().then(({ data: { session: sess } }) => {
+    supabase.auth.getSession().then(async ({ data: { session: sess } }) => {
       setSession(sess);
       setUser(sess?.user ?? null);
       if (sess?.user) {
-        loadMeta(sess.user.id).finally(() => setLoading(false));
+        const ok = await enforceDevice(sess.user.id);
+        if (ok) {
+          await loadMeta(sess.user.id);
+        }
+        setLoading(false);
       } else {
         setLoading(false);
       }
@@ -82,9 +115,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Re-check role + subscription when the tab regains focus, so admin
     // promotions/subscription approvals propagate without a full reload.
+    // Also re-claim the device to refresh last_seen_at.
     const onFocus = () => {
-      supabase.auth.getSession().then(({ data: { session: s } }) => {
-        if (s?.user) loadMeta(s.user.id);
+      supabase.auth.getSession().then(async ({ data: { session: s } }) => {
+        if (s?.user) {
+          const ok = await enforceDevice(s.user.id);
+          if (ok) loadMeta(s.user.id);
+        }
       });
     };
     window.addEventListener("focus", onFocus);
