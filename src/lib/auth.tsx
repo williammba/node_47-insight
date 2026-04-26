@@ -71,14 +71,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const deviceToken = getDeviceToken();
       const res = await claimDevice({ data: { deviceId, userAgent, deviceToken } });
       if (!res.ok) {
-        const hours = Math.max(1, Math.ceil(res.waitHours));
-        toast.error(
-          `Ce compte est déjà actif sur un autre appareil. Changement possible dans ~${hours}h.`,
-          { duration: 8000 }
-        );
-        clearDeviceToken();
-        await supabase.auth.signOut();
-        return false;
+        if (res.status === "denied") {
+          const hours = Math.max(1, Math.ceil(res.waitHours));
+          toast.error(
+            `Ce compte est déjà actif sur un autre appareil. Changement possible dans ~${hours}h.`,
+            { duration: 8000 }
+          );
+          clearDeviceToken();
+          await supabase.auth.signOut();
+          return false;
+        }
+        // Transient/server error: do NOT log the user out, do NOT show a misleading lock message.
+        console.warn("[device] claim returned non-ok status, allowing session", res);
+        toast.error("Vérification de l'appareil indisponible. Réessayez dans un instant.", { duration: 5000 });
+        return true;
       }
       // Persist server-issued signed token so future claims can prove identity.
       // If localStorage is cleared, this token is lost and the device is auto-invalidated.
