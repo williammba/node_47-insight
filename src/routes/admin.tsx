@@ -649,7 +649,7 @@ function AdminPage() {
 
       {/* Manage user dialog */}
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="flex max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-lg flex-col gap-0 overflow-hidden p-0 sm:w-full">
           <DialogHeader>
             <DialogTitle className="font-mono">
               &gt; {t("admin.manageUser")}
