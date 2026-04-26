@@ -40,8 +40,12 @@ import {
   setAdminRole,
   type AdminUserRow,
 } from "@/lib/admin.functions";
-import { adminResetUserDevice } from "@/lib/device.functions";
-import { Smartphone } from "lucide-react";
+import {
+  adminResetUserDevice,
+  adminGetUserDeviceStatus,
+  type AdminDeviceStatus,
+} from "@/lib/device.functions";
+import { Smartphone, RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -84,6 +88,7 @@ function AdminPage() {
   const revokeSubFn = useServerFn(revokeSubscription);
   const setAdminFn = useServerFn(setAdminRole);
   const resetDeviceFn = useServerFn(adminResetUserDevice);
+  const getDeviceStatusFn = useServerFn(adminGetUserDeviceStatus);
 
   // Payments
   const [requests, setRequests] = useState<PR[]>([]);
