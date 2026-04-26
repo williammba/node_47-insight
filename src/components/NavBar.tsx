@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { LogoMark } from "@/components/Logo";
+import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -58,16 +58,8 @@ export function NavBar() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <Link to="/" className="flex items-center gap-2.5">
-          <LogoMark size={32} />
-          <div className="leading-none">
-            <div className="font-mono text-lg font-bold tracking-tight">
-              NODE<span className="text-primary">_47</span>
-            </div>
-            <div className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
-              Scan · Validate · Proceed
-            </div>
-          </div>
+        <Link to="/" className="flex items-center" aria-label="NODE_47 — Home">
+          <Logo className="h-9 w-auto" />
         </Link>
 
         <nav className="flex items-center gap-1.5">
