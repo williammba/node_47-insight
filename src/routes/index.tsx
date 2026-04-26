@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { runScan } from "@/lib/scan.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { NavBar, Footer } from "@/components/NavBar";
+import { ScanCards } from "@/components/ScanCards";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, Radar, Crown, Lock, AlertCircle } from "lucide-react";
@@ -211,7 +212,7 @@ function Index() {
         </Card>
 
         {/* Result */}
-        {result && <ScanResult text={result} />}
+        {result && <ScanCards text={result} />}
 
         {!result && !scanning && (
           <Card className="border-dashed border-border bg-transparent">
