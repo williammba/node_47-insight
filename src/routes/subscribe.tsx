@@ -141,17 +141,17 @@ function SubscribePage() {
       <main className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
         <div className="mb-8 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-banker/40 bg-banker/5 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.3em] text-banker">
-            <Crown className="h-3 w-3" /> ACCESS PLANS
+            <Crown className="h-3 w-3" /> {t("sub.badge")}
           </div>
-          <h1 className="mt-3 font-mono text-3xl font-bold sm:text-4xl">Activate the desk</h1>
+          <h1 className="mt-3 font-mono text-3xl font-bold sm:text-4xl">{t("sub.title")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Pay in USDT (TRC20). All plans grant 2 scans per day.
+            {t("sub.subtitle")}
           </p>
         </div>
 
         {hasActiveSubscription && (
           <div className="mx-auto mb-8 max-w-md rounded-md border border-primary/30 bg-primary/5 px-4 py-3 text-center font-mono text-xs">
-            <span className="text-primary">ACTIVE</span> · expires{" "}
+            <span className="text-primary">{t("nav.active")}</span> · {t("sub.activeUntil")}{" "}
             <span className="text-foreground">{new Date(subscriptionExpiresAt!).toLocaleString()}</span>
           </div>
         )}
@@ -182,7 +182,7 @@ function SubscribePage() {
                   {p.amount_usdt}
                   <span className="ml-1 text-sm text-muted-foreground">USDT</span>
                 </div>
-                <div className="mt-1 text-xs text-muted-foreground">{p.duration_days}-day access</div>
+                <div className="mt-1 text-xs text-muted-foreground">{p.duration_days}{t("sub.dayAccess")}</div>
               </button>
             );
           })}
@@ -205,7 +205,7 @@ function SubscribePage() {
                 <div className="flex items-center gap-2">
                   <Clock className={`h-4 w-4 ${expired ? "text-nobet" : "text-banker"}`} />
                   <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-                    {expired ? "Délai expiré" : "Temps restant pour finaliser le paiement"}
+                    {expired ? t("sub.expired") : t("sub.timeLeft")}
                   </span>
                 </div>
                 <span
@@ -219,16 +219,16 @@ function SubscribePage() {
               </div>
 
               <div>
-                <div className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">Step 1</div>
+                <div className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">{t("sub.step1")}</div>
                 <p className="mt-1 text-sm">
-                  Send <span className="font-mono font-bold text-primary">{selected.amount_usdt} USDT</span> via
-                  the <span className="font-mono">TRC20</span> network to the address below.
+                  {t("sub.step1Body1")} <span className="font-mono font-bold text-primary">{selected.amount_usdt} USDT</span> {t("sub.step1Body2")}{" "}
+                  <span className="font-mono">TRC20</span> {t("sub.step1Body3")}
                 </p>
               </div>
 
               <div className="rounded-md border border-border bg-secondary/40 p-3">
                 <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  USDT TRC20 Wallet
+                  {t("sub.wallet")}
                 </div>
                 <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
                   <div className="shrink-0 rounded-md border border-border bg-white p-2">
@@ -241,7 +241,7 @@ function SubscribePage() {
                   </div>
                   <div className="flex w-full flex-1 flex-col gap-2">
                     <div className="inline-flex items-center gap-1 self-start rounded-full border border-banker/30 bg-banker/5 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-banker">
-                      <QrCode className="h-3 w-3" /> Scannez ou copiez l'adresse
+                      <QrCode className="h-3 w-3" /> {t("sub.scanOrCopy")}
                     </div>
                     <div className="flex items-center gap-2 rounded-md border border-border bg-background/40 p-2">
                       <code className="flex-1 break-all font-mono text-xs sm:text-sm">{USDT_WALLET}</code>
@@ -250,19 +250,19 @@ function SubscribePage() {
                       </Button>
                     </div>
                     <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                      Réseau : TRC20 uniquement
+                      {t("sub.networkOnly")}
                     </p>
                   </div>
                 </div>
               </div>
 
               <div>
-                <div className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">Step 2</div>
-                <p className="mt-1 text-sm">Paste the transaction hash. The desk validates it manually.</p>
+                <div className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">{t("sub.step2")}</div>
+                <p className="mt-1 text-sm">{t("sub.step2Body")}</p>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="tx">Transaction hash (TXID)</Label>
+                <Label htmlFor="tx">{t("sub.txid")}</Label>
                 <Input
                   id="tx"
                   value={txHash}
@@ -280,9 +280,9 @@ function SubscribePage() {
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : expired ? (
-                  "DÉLAI EXPIRÉ — RESÉLECTIONNEZ UN PLAN"
+                  t("sub.expiredBtn")
                 ) : (
-                  "SUBMIT FOR VALIDATION"
+                  t("sub.submit")
                 )}
               </Button>
             </CardContent>
@@ -293,7 +293,7 @@ function SubscribePage() {
         {requests.length > 0 && (
           <section>
             <h2 className="mb-3 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-              &gt; Your payment requests
+              {t("sub.requests")}
             </h2>
             <div className="space-y-2">
               {requests.map((r) => (
@@ -310,7 +310,7 @@ function SubscribePage() {
                       {r.tx_hash.slice(0, 10)}…{r.tx_hash.slice(-6)}
                     </div>
                     {r.admin_note && (
-                      <div className="mt-1 text-[11px] text-muted-foreground">Note: {r.admin_note}</div>
+                      <div className="mt-1 text-[11px] text-muted-foreground">{t("sub.note")} {r.admin_note}</div>
                     )}
                   </div>
                   <StatusBadge status={r.status} />
