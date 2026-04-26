@@ -158,6 +158,39 @@ export type Database = {
         }
         Relationships: []
       }
+      user_devices: {
+        Row: {
+          claimed_at: string
+          created_at: string
+          device_id: string
+          id: string
+          last_seen_at: string
+          updated_at: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          claimed_at?: string
+          created_at?: string
+          device_id: string
+          id?: string
+          last_seen_at?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string
+          created_at?: string
+          device_id?: string
+          id?: string
+          last_seen_at?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -184,6 +217,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_device: {
+        Args: { _device_id: string; _user_agent: string; _user_id: string }
+        Returns: Json
+      }
       has_active_subscription: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
