@@ -8,8 +8,72 @@ import { NavBar, Footer } from "@/components/NavBar";
 import { ScanCards } from "@/components/ScanCards";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Loader2, Radar, Crown, Lock, AlertCircle } from "lucide-react";
+import { Loader2, Radar, Crown, Lock, AlertCircle, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+
+const DEMO_SCAN_OUTPUT = `🎯 MATCH CARD
+⚽ Match: Manchester City vs Brighton
+📊 Odds Rating: -18
+📈 Market: STABLE
+👕 Lineup: Expected ✅ — Live ✅ (Haaland confirmed)
+📉 Odds Movement: Dropping
+🧠 Bookmaker: FAIR
+⚠ Trap Level: LOW
+⭐ Score: 8.7/10
+💰 Stake: 2U
+✅ Decision: BET
+
+Short Reason: Strong negative odds rating, dropping odds confirm sharp money on home side, full strength lineup, no trap signals.
+
+🎯 MATCH CARD
+⚽ Match: Real Madrid vs Getafe
+📊 Odds Rating: -14
+📈 Market: NORMAL
+👕 Lineup: Expected ✅ — Live ⚠ (Vinicius rested)
+📉 Odds Movement: Stable
+🧠 Bookmaker: FAIR
+⚠ Trap Level: LOW
+⭐ Score: 7.8/10
+💰 Stake: 1.5U
+✅ Decision: BET
+
+Short Reason: Clear structural edge, Madrid's depth covers Vinicius absence, market behaving normally without warning signs.
+
+🎯 MATCH CARD
+⚽ Match: Bayer Leverkusen vs Werder Bremen
+📊 Odds Rating: -12
+📈 Market: NORMAL
+👕 Lineup: Expected ✅ — Live ✅
+📉 Odds Movement: Dropping
+🧠 Bookmaker: SHADED
+⚠ Trap Level: MEDIUM
+⭐ Score: 7.1/10
+💰 Stake: 1U
+✅ Decision: BET
+
+Short Reason: Solid odds rating with confirming market drop, but bookmaker pricing slightly shaded — moderate stake only.
+
+🎯 MATCH CARD
+⚽ Match: PSG vs Lyon
+📊 Odds Rating: -9
+📈 Market: SUSPICIOUS
+👕 Lineup: Expected ⚠ — Live ❌ (Mbappé OUT)
+📉 Odds Movement: Rising
+🧠 Bookmaker: TRAP
+⚠ Trap Level: HIGH
+⭐ Score: 4.2/10
+💰 Stake: 0U
+❌ Decision: NO BET
+
+Short Reason: Rising odds + key player out + trap pattern detected. Stay out.
+
+🏆 TOP PICKS
+
+🥇 #1 — Manchester City vs Brighton (2U)
+🥈 #2 — Real Madrid vs Getafe (1.5U)
+🥉 #3 — Bayer Leverkusen vs Werder Bremen (1U)
+
+BANKER: Manchester City vs Brighton — Score 8.7/10`;
 
 type DateOption = "today" | "tomorrow" | "day_after_tomorrow";
 
@@ -183,6 +247,19 @@ function Index() {
                   <Radar className="mr-2 h-5 w-5" />[ RUN SCAN ]
                 </>
               )}
+            </Button>
+
+            <Button
+              onClick={() => {
+                setErrorBanner(null);
+                setResult(DEMO_SCAN_OUTPUT);
+                toast.success("Demo scan loaded — preview only, no quota used");
+              }}
+              variant="outline"
+              className="mt-3 h-10 w-full gap-2 font-mono text-xs uppercase tracking-[0.2em]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Load Demo Scan (preview UI)
             </Button>
 
             {scanning && (
