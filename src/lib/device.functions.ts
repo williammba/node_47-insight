@@ -183,7 +183,7 @@ export const adminGetUserDeviceStatus = createServerFn({ method: "POST" })
     // Read device row directly (service-role bypasses RLS; we already verified caller is admin)
     const { data: device, error: devErr } = await supabaseAdmin
       .from("user_devices")
-      .select("device_id, last_seen_at, user_agent")
+      .select("device_id, last_seen_at, user_agent, claimed_at")
       .eq("user_id", data.userId)
       .maybeSingle();
     if (devErr) throw new Error(devErr.message);
@@ -200,9 +200,10 @@ export const adminGetUserDeviceStatus = createServerFn({ method: "POST" })
       };
     }
 
-    const hoursSince =
-      (Date.now() - new Date(device.last_seen_at).getTime()) / 3_600_000;
-    const remaining = targetAdmin || hoursSince >= 48 ? 0 : Math.round((48 - hoursSince) * 100) / 100;
+    // Lock countdown is based on claimed_at (first sign-in), not last activity.
+    const hoursSinceClaim =
+      (Date.now() - new Date(device.claimed_at).getTime()) / 3_600_000;
+    const remaining = targetAdmin || hoursSinceClaim >= 48 ? 0 : Math.round((48 - hoursSinceClaim) * 100) / 100;
 
     return {
       targetAdmin,
