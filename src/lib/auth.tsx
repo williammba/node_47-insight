@@ -1,0 +1,96 @@
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import type { Session, User } from "@supabase/supabase-js";
+
+interface AuthContextType {
+  user: User | null;
+  session: Session | null;
+  isAdmin: boolean;
+  hasActiveSubscription: boolean;
+  subscriptionExpiresAt: string | null;
+  loading: boolean;
+  signOut: () => Promise<void>;
+  refresh: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
+  const [subscriptionExpiresAt, setSubscriptionExpiresAt] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const loadMeta = async (uid: string) => {
+    const [{ data: roles }, { data: subs }] = await Promise.all([
+      supabase.from("user_roles").select("role").eq("user_id", uid),
+      supabase
+        .from("subscriptions")
+        .select("expires_at")
+        .eq("user_id", uid)
+        .gt("expires_at", new Date().toISOString())
+        .order("expires_at", { ascending: false })
+        .limit(1),
+    ]);
+    setIsAdmin((roles ?? []).some((r) => r.role === "admin"));
+    if (subs && subs.length > 0) {
+      setHasActiveSubscription(true);
+      setSubscriptionExpiresAt(subs[0].expires_at);
+    } else {
+      setHasActiveSubscription(false);
+      setSubscriptionExpiresAt(null);
+    }
+  };
+
+  const refresh = async () => {
+    if (user) await loadMeta(user.id);
+  };
+
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, sess) => {
+      setSession(sess);
+      setUser(sess?.user ?? null);
+      if (sess?.user) {
+        setTimeout(() => {
+          loadMeta(sess.user.id);
+        }, 0);
+      } else {
+        setIsAdmin(false);
+        setHasActiveSubscription(false);
+        setSubscriptionExpiresAt(null);
+      }
+    });
+
+    supabase.auth.getSession().then(({ data: { session: sess } }) => {
+      setSession(sess);
+      setUser(sess?.user ?? null);
+      if (sess?.user) {
+        loadMeta(sess.user.id).finally(() => setLoading(false));
+      } else {
+        setLoading(false);
+      }
+    });
+
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{ user, session, isAdmin, hasActiveSubscription, subscriptionExpiresAt, loading, signOut, refresh }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
+  return ctx;
+}
