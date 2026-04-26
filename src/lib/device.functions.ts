@@ -17,7 +17,7 @@ export const claimDevice = createServerFn({ method: "POST" })
     const { data: rpcData, error } = await supabaseAdmin.rpc("claim_device", {
       _user_id: userId,
       _device_id: data.deviceId,
-      _user_agent: data.userAgent ?? null,
+      _user_agent: data.userAgent ?? "",
     });
 
     if (error) {
