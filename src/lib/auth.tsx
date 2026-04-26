@@ -8,6 +8,7 @@ interface AuthContextType {
   isAdmin: boolean;
   hasActiveSubscription: boolean;
   subscriptionExpiresAt: string | null;
+  subscriptionPlan: string | null;
   loading: boolean;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -21,6 +22,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
   const [subscriptionExpiresAt, setSubscriptionExpiresAt] = useState<string | null>(null);
+  const [subscriptionPlan, setSubscriptionPlan] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const loadMeta = async (uid: string) => {
@@ -28,7 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       supabase.from("user_roles").select("role").eq("user_id", uid),
       supabase
         .from("subscriptions")
-        .select("expires_at")
+        .select("expires_at, plan")
         .eq("user_id", uid)
         .gt("expires_at", new Date().toISOString())
         .order("expires_at", { ascending: false })
@@ -38,9 +40,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (subs && subs.length > 0) {
       setHasActiveSubscription(true);
       setSubscriptionExpiresAt(subs[0].expires_at);
+      setSubscriptionPlan(subs[0].plan ?? null);
     } else {
       setHasActiveSubscription(false);
       setSubscriptionExpiresAt(null);
+      setSubscriptionPlan(null);
     }
   };
 
@@ -62,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsAdmin(false);
         setHasActiveSubscription(false);
         setSubscriptionExpiresAt(null);
+        setSubscriptionPlan(null);
       }
     });
 
@@ -96,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, session, isAdmin, hasActiveSubscription, subscriptionExpiresAt, loading, signOut, refresh }}
+      value={{ user, session, isAdmin, hasActiveSubscription, subscriptionExpiresAt, subscriptionPlan, loading, signOut, refresh }}
     >
       {children}
     </AuthContext.Provider>
