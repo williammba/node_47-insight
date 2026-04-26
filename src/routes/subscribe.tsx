@@ -111,6 +111,31 @@ function SubscribePage() {
     loadRequests();
   }, [user]);
 
+  // Resume pending plan after authentication
+  useEffect(() => {
+    if (!user) return;
+    let pendingId: string | null = null;
+    try {
+      pendingId = window.sessionStorage.getItem(PENDING_PLAN_KEY);
+    } catch {}
+    if (!pendingId) return;
+    try {
+      window.sessionStorage.removeItem(PENDING_PLAN_KEY);
+    } catch {}
+    if (hasActiveSubscription && subscriptionPlan) {
+      const matching = PLANS.find((p) => p.id === pendingId);
+      if (matching && matching.label === subscriptionPlan) {
+        toast.info(t("sub.alreadyActive"));
+        return;
+      }
+    }
+    const plan = PLANS.find((p) => p.id === pendingId);
+    if (plan) {
+      setSelected(plan);
+      toast.success(t("sub.resumed"));
+    }
+  }, [user, hasActiveSubscription, subscriptionPlan]);
+
   const copy = () => {
     navigator.clipboard.writeText(USDT_WALLET);
     toast.success(t("common.copied"));
