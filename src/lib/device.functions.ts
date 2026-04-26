@@ -92,6 +92,7 @@ export interface DeviceStatus {
   waitHours: number;
   lastSeenAt: string | null;
   userAgent: string | null;
+  deviceId: string | null;
 }
 
 export const getMyDeviceStatus = createServerFn({ method: "POST" })
@@ -116,6 +117,7 @@ export const getMyDeviceStatus = createServerFn({ method: "POST" })
       waitHours: Number(r.wait_hours ?? 0),
       lastSeenAt: (r.last_seen_at as string | null) ?? null,
       userAgent: (r.user_agent as string | null) ?? null,
+      deviceId: (r.device_id as string | null) ?? null,
     };
   });
 

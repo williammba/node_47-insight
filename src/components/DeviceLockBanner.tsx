@@ -108,8 +108,15 @@ export function DeviceLockBanner({ compact = false }: { compact?: boolean }) {
     );
   }
 
-  // Not locked — show subtle confirmation only when explicit (non-compact) page
+  // Not locked — show fingerprint of the bound device + remaining time before switch is allowed
   if (compact) return null;
+
+  const currentDeviceId = getOrCreateDeviceId();
+  const shownFingerprint = status.deviceId ?? currentDeviceId;
+  const shortFp = shownFingerprint
+    ? `${shownFingerprint.slice(0, 8)}…${shownFingerprint.slice(-6)}`
+    : "—";
+
   return (
     <div className="flex items-start gap-3 rounded-lg border border-bet/30 bg-bet/5 p-4">
       <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-bet" />
@@ -117,16 +124,56 @@ export function DeviceLockBanner({ compact = false }: { compact?: boolean }) {
         <div className="font-mono text-xs uppercase tracking-wider text-bet">
           {t("device.okTitle")}
         </div>
-        <p className="mt-1 text-muted-foreground">
-          {status.hasDevice ? t("device.okBoundBody") : t("device.okFreeBody")}
-        </p>
-        {status.hasDevice && status.lastSeenAt && (
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            <Smartphone className="mr-1 inline h-3 w-3" />
-            {t("device.lastSeen")}: {new Date(status.lastSeenAt).toLocaleString()}
-          </p>
+
+        {status.hasDevice ? (
+          <>
+            <div className="mt-2 flex items-center gap-2">
+              <Smartphone className="h-3.5 w-3.5 text-muted-foreground" />
+              <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                {t("device.fingerprint")}
+              </span>
+            </div>
+            <p
+              className="mt-1 break-all font-mono text-xs text-foreground"
+              title={shownFingerprint ?? undefined}
+            >
+              {shortFp}
+            </p>
+
+            <p className="mt-2 text-muted-foreground">
+              {status.waitHours > 0 ? (
+                <>
+                  {t("device.switchIn")}{" "}
+                  <span className="font-mono font-medium text-foreground">
+                    {formatWait(status.waitHours)}
+                  </span>
+                  .
+                </>
+              ) : (
+                t("device.canSwitchNow")
+              )}
+            </p>
+
+            {status.lastSeenAt && (
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                {t("device.lastSeen")}: {new Date(status.lastSeenAt).toLocaleString()}
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="mt-1 text-muted-foreground">{t("device.noDeviceFingerprint")}</p>
         )}
       </div>
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={load}
+        disabled={loading}
+        className="shrink-0"
+        aria-label={t("common.refresh")}
+      >
+        <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+      </Button>
     </div>
   );
 }
