@@ -10,16 +10,10 @@ async function assertAdmin(userId: string) {
     .eq("role", "admin")
     .maybeSingle();
   if (error) {
-    throw new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+    throw new Error(error.message);
   }
   if (!data) {
-    throw new Response(
-      JSON.stringify({ error: "Forbidden: admin role required" }),
-      { status: 403, headers: { "Content-Type": "application/json" } },
-    );
+    throw new Error("Forbidden: admin role required");
   }
 }
 
