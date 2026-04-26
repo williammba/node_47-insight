@@ -131,7 +131,7 @@ function AdminPage() {
     setUsersLoading(true);
     try {
       const res = await listUsersFn();
-      setUsers(res.users);
+      setUsers(res?.users ?? []);
     } catch (e) {
       toast.error(await errMsg(e, "Failed to load users"));
     } finally {
@@ -228,7 +228,7 @@ function AdminPage() {
       const res = await grantSubFn({ data: { userId: editing.user_id, days: d } });
       toast.success(`Granted ${d} day(s) — expires ${new Date(res.expires_at).toLocaleString()}`);
       await loadUsers();
-      const updated = (await listUsersFn()).users.find((x) => x.user_id === editing.user_id);
+      const updated = (await listUsersFn())?.users?.find((x) => x.user_id === editing.user_id);
       if (updated) setEditing(updated);
     } catch (e) {
       toast.error(await errMsg(e, "Failed"));
