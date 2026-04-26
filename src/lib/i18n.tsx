@@ -279,6 +279,24 @@ const en: Dict = {
   "nav.noActiveSub": "No active subscription",
   "nav.refreshFailed": "Refresh failed",
 
+  // About
+  "about.eyebrow": "ABOUT NODE_47",
+  "about.title1": "A scanning desk,",
+  "about.title2": "not an oracle.",
+  "about.lede": "NODE_47 is a football market analysis engine. It scans the day's fixtures, applies twelve strict filtering phases — timing, odds, market movement, lineup, bookmaker pricing, trap detection — and returns only what survives. Everything else is silently rejected.",
+  "about.s1.title": "What the app does",
+  "about.s1.body": "You pick a target date (today, tomorrow, or D+2) and run a scan. The engine aggregates market signals, runs them through its twelve validation phases, then returns structured match cards and the day's top picks, each with a conviction score and — when the read is exceptionally clean — a banker. If nothing holds, the scan returns No Bet. Silence is also an answer.",
+  "about.s2.title": "The twelve phases",
+  "about.s2.body": "Time filter, soccer-rating signals, odds movement, lineup quality, bookmaker pricing, trap detection, cross-market consistency, final validation. No fabricated value, no forced intuition. If a phase fails, the fixture is dropped.",
+  "about.s3.title": "Discipline over volume",
+  "about.s3.body": "Two scans per day, for everyone. One for early kickoffs, one for the later card. Scan scarcity is deliberate: it forces selection over constant broadcasting.",
+  "about.s4.title": "Payment and access",
+  "about.s4.body": "Access via plans paid in USDT on the Tron network (TRC20). Durations range from one day to one month. If you renew before expiry, your remaining time is preserved: the new duration is added on top of your current expiry date.",
+  "about.s5.title": "What NODE_47 is not",
+  "about.s5.body": "It is not financial advice, it is not an instruction. NODE_47 is an analytical instrument — your decisions remain yours. The service is restricted to adults in jurisdictions where gambling is legal.",
+  "about.ctaTitle": "Ready to open the desk?",
+  "about.ctaBody": "Activate a USDT TRC20 plan and run your first scan in minutes.",
+
   // Footer
   "footer.tagline": "Scan. Validate. Proceed. The disciplined football market filtering engine for sharp traders.",
   "footer.product": "PRODUCT",
