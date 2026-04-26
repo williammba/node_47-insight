@@ -733,6 +733,30 @@ function AdminPage() {
                   </p>
                 )}
               </section>
+
+              <section className="space-y-2">
+                <Label className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                  Appareil
+                </Label>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-muted-foreground">
+                    Réinitialiser le verrou d'appareil (48h) pour cet utilisateur
+                  </span>
+                  <Button
+                    onClick={resetDevice}
+                    disabled={dialogBusy}
+                    variant="outline"
+                    size="sm"
+                    className="ml-auto border-banker/40 text-banker hover:bg-banker/10"
+                  >
+                    <Smartphone className="mr-1.5 h-3.5 w-3.5" />
+                    Réinitialiser appareil
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  Permet à l'utilisateur de se connecter immédiatement depuis un nouvel appareil sans attendre 48h.
+                </p>
+              </section>
             </div>
           )}
 
