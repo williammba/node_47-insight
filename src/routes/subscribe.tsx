@@ -96,6 +96,12 @@ function SubscribePage() {
 
   const submitTx = async () => {
     if (!user || !selected || !txHash.trim()) return;
+    if (deadline && Date.now() > deadline) {
+      toast.error("Délai de paiement expiré. Veuillez sélectionner à nouveau un plan.");
+      setSelected(null);
+      setTxHash("");
+      return;
+    }
     setSubmitting(true);
     try {
       const { error } = await supabase.from("payment_requests").insert({
