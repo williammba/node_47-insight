@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PLANS, USDT_WALLET, type Plan } from "@/lib/plans";
 import { toast } from "sonner";
-import { Copy, Crown, Loader2, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { Copy, Crown, Loader2, CheckCircle2, Clock, XCircle, QrCode } from "lucide-react";
+import usdtQrCode from "@/assets/usdt-trc20-qr.jpg";
 
 export const Route = createFileRoute("/subscribe")({
   component: SubscribePage,
