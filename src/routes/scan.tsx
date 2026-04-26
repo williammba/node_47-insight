@@ -154,12 +154,12 @@ function ScanConsole() {
     <div className="min-h-screen">
       <NavBar />
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+      <main className="mx-auto max-w-5xl px-3 py-6 sm:px-4 sm:py-12">
         <section className="mb-8 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.3em] text-primary">
             <span className="pulse-dot" /> {t("scan.badge")}
           </div>
-          <h1 className="mt-4 font-mono text-4xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="mt-4 break-words font-mono text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
             {t("scan.title1")} <span className="text-primary">{t("scan.title2")}</span> {t("scan.title3")}
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">
@@ -173,29 +173,29 @@ function ScanConsole() {
 
         {!hasActiveSubscription && (
           <Card className="mb-6 border-banker/40 bg-banker/5">
-            <CardContent className="flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <CardContent className="flex flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
               <div className="flex items-start gap-3">
-                <Crown className="mt-0.5 h-5 w-5 text-banker" />
-                <div>
+                <Crown className="mt-0.5 h-5 w-5 shrink-0 text-banker" />
+                <div className="min-w-0">
                   <p className="font-semibold text-banker">{t("scan.planRequired")}</p>
                   <p className="text-sm text-muted-foreground">
                     {t("scan.planRequiredBody")}
                   </p>
                 </div>
               </div>
-              <Link to="/subscribe">
-                <Button className="bg-banker text-banker-foreground hover:bg-banker/90">{t("scan.viewPlans")}</Button>
+              <Link to="/subscribe" className="w-full sm:w-auto">
+                <Button className="w-full bg-banker text-banker-foreground hover:bg-banker/90 sm:w-auto">{t("scan.viewPlans")}</Button>
               </Link>
             </CardContent>
           </Card>
         )}
 
         {hasActiveSubscription && subscriptionExpiresAt && (
-          <div className="mb-6 flex items-center justify-between rounded-md border border-primary/30 bg-primary/5 px-4 py-2.5 font-mono text-xs">
+          <div className="mb-6 flex flex-col gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2.5 font-mono text-xs sm:flex-row sm:items-center sm:justify-between sm:px-4">
             <span className="flex items-center gap-2 text-primary">
               <span className="pulse-dot" /> {t("scan.accessGranted")}
             </span>
-            <span className="text-muted-foreground">
+            <span className="break-all text-muted-foreground sm:break-normal">
               {t("scan.expires")} {new Date(subscriptionExpiresAt).toLocaleString()}
             </span>
           </div>
