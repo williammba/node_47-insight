@@ -678,13 +678,13 @@ function AdminPage() {
                     <span className="font-mono text-[11px] text-nobet">{t("admin.subInactive")}</span>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Input
                     type="number"
                     min={1}
                     value={grantDays}
                     onChange={(e) => setGrantDays(e.target.value)}
-                    className="w-24"
+                    className="w-20 sm:w-24"
                   />
                   <span className="text-sm text-muted-foreground">{t("admin.days")}</span>
                   <Button
