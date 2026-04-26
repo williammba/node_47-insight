@@ -57,20 +57,20 @@ function LandingPage() {
       <NavBar />
 
       <section className="relative border-b border-border">
-        <div className="mx-auto max-w-3xl px-5 py-14 sm:py-20">
-          <div className="mb-12 flex flex-wrap items-baseline gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.22em] text-primary">
+        <div className="mx-auto max-w-3xl px-4 py-12 sm:px-5 sm:py-20">
+          <div className="mb-10 flex flex-wrap items-baseline gap-x-4 gap-y-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-primary sm:mb-12 sm:gap-x-6 sm:gap-y-2 sm:text-[11px] sm:tracking-[0.22em]">
             <span>{t("landing.masthead")}</span>
             <span className="text-muted-foreground">·</span>
             <span className="text-muted-foreground">{t("landing.svp")}</span>
           </div>
 
-          <p className="mb-5 font-serif text-base italic text-primary sm:text-lg">
+          <p className="mb-4 font-serif text-base italic text-primary sm:mb-5 sm:text-lg">
             {t("landing.eyebrow")}
           </p>
 
-          <h1 className="font-serif text-[3rem] font-semibold leading-[1.02] tracking-tight sm:text-[5rem] sm:leading-[0.98]">
+          <h1 className="break-words font-serif text-[2.25rem] font-semibold leading-[1.05] tracking-tight sm:text-[3.5rem] sm:leading-[1.02] lg:text-[5rem] lg:leading-[0.98]">
             {t("landing.heroPart1")}{" "}
-            <span className="italic text-primary underline decoration-primary/70 decoration-[3px] underline-offset-[10px]">
+            <span className="italic text-primary underline decoration-primary/70 decoration-[2px] underline-offset-[6px] sm:decoration-[3px] sm:underline-offset-[10px]">
               {t("landing.heroWhispers")}
             </span>
             {t("landing.heroPart2")}
