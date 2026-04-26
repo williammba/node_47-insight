@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/lib/auth";
+import { useT } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { NavBar, Footer } from "@/components/NavBar";
 import { Card, CardContent } from "@/components/ui/card";
@@ -71,6 +72,7 @@ interface PR {
 }
 
 function AdminPage() {
+  const t = useT();
   const { user, loading, isAdmin, refresh } = useAuth();
   const navigate = useNavigate();
 
@@ -287,25 +289,25 @@ function AdminPage() {
             <Lock className="h-7 w-7 text-nobet" />
           </div>
           <h1 className="font-mono text-2xl font-bold uppercase tracking-tight">
-            Access denied
+            {t("admin.accessDenied")}
           </h1>
           <p className="mt-3 text-sm text-muted-foreground">
-            The Admin Desk is restricted to operators with the{" "}
-            <span className="font-mono text-foreground">admin</span> role.
-            Your current account does not have access.
+            {t("admin.accessDeniedBody1")}{" "}
+            <span className="font-mono text-foreground">admin</span>
+            {t("admin.accessDeniedBody2")}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Button onClick={() => navigate({ to: "/" })} className="gradient-signal text-primary-foreground">
-              Return to desk
+              {t("admin.return")}
             </Button>
             <Button
               variant="outline"
               onClick={async () => {
                 await refresh();
-                toast.success("Access re-synced");
+                toast.success(t("nav.accessResynced"));
               }}
             >
-              Refresh my access
+              {t("nav.refreshAccess")}
             </Button>
           </div>
         </main>
@@ -341,25 +343,25 @@ function AdminPage() {
         <div className="mb-6 flex items-center gap-2">
           <ShieldCheck className="h-5 w-5 text-banker" />
           <h1 className="font-mono text-2xl font-bold">
-            &gt; <span className="text-banker">ADMIN DESK</span>
+            &gt; <span className="text-banker">{t("admin.deskTitle")}</span>
           </h1>
         </div>
 
         {/* Stats */}
         <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatCard label="Users" value={totals.users} icon={<Users className="h-4 w-4" />} />
+          <StatCard label={t("admin.users")} value={totals.users} icon={<Users className="h-4 w-4" />} />
           <StatCard
-            label="Active subs"
+            label={t("admin.activeSubs")}
             value={totals.active}
             icon={<Crown className="h-4 w-4 text-banker" />}
           />
           <StatCard
-            label="Scans today"
+            label={t("admin.scansToday")}
             value={totals.scansToday}
             icon={<Activity className="h-4 w-4 text-primary" />}
           />
           <StatCard
-            label="Scans total"
+            label={t("admin.scansTotal")}
             value={totals.scansTotal}
             icon={<Activity className="h-4 w-4" />}
           />
@@ -368,10 +370,10 @@ function AdminPage() {
         <Tabs defaultValue="users" className="w-full">
           <TabsList className="mb-4">
             <TabsTrigger value="users">
-              <Users className="mr-1.5 h-4 w-4" /> Users
+              <Users className="mr-1.5 h-4 w-4" /> {t("admin.tabUsers")}
             </TabsTrigger>
             <TabsTrigger value="payments">
-              <Wallet /> Payments {pending.length > 0 && `(${pending.length})`}
+              <Wallet /> {t("admin.tabPayments")} {pending.length > 0 && `(${pending.length})`}
             </TabsTrigger>
           </TabsList>
 
@@ -380,14 +382,14 @@ function AdminPage() {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Search by email, name, or user id…"
+                  placeholder={t("admin.searchPlaceholder")}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-9"
                 />
               </div>
               <Button variant="outline" onClick={loadUsers} disabled={usersLoading}>
-                {usersLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Refresh"}
+                {usersLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("common.refresh")}
               </Button>
             </div>
 
@@ -400,7 +402,7 @@ function AdminPage() {
             ) : filteredUsers.length === 0 ? (
               <Card className="border-dashed border-border bg-transparent">
                 <CardContent className="p-6 text-center font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                  No users
+                  {t("admin.noUsers")}
                 </CardContent>
               </Card>
             ) : (
@@ -408,11 +410,11 @@ function AdminPage() {
                 <table className="w-full text-sm">
                   <thead className="bg-secondary/40 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                     <tr>
-                      <th className="px-3 py-2.5">User</th>
-                      <th className="px-3 py-2.5">Subscription</th>
-                      <th className="px-3 py-2.5 text-center">Scans (today / total)</th>
-                      <th className="px-3 py-2.5 text-center">Role</th>
-                      <th className="px-3 py-2.5 text-right">Actions</th>
+                      <th className="px-3 py-2.5">{t("admin.thUser")}</th>
+                      <th className="px-3 py-2.5">{t("admin.thSub")}</th>
+                      <th className="px-3 py-2.5 text-center">{t("admin.thScans")}</th>
+                      <th className="px-3 py-2.5 text-center">{t("admin.thRole")}</th>
+                      <th className="px-3 py-2.5 text-right">{t("admin.thActions")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -438,7 +440,7 @@ function AdminPage() {
                               </div>
                             </div>
                           ) : (
-                            <span className="font-mono text-xs text-nobet">none</span>
+                            <span className="font-mono text-xs text-nobet">{t("admin.none")}</span>
                           )}
                         </td>
                         <td className="px-3 py-2.5 text-center font-mono text-xs">
@@ -454,18 +456,18 @@ function AdminPage() {
                         <td className="px-3 py-2.5 text-center">
                           {u.is_admin ? (
                             <span className="inline-flex items-center gap-1 rounded border border-banker/40 bg-banker/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-banker">
-                              <ShieldCheck className="h-3 w-3" /> admin
+                              <ShieldCheck className="h-3 w-3" /> {t("admin.adminLabel")}
                             </span>
                           ) : (
                             <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                              user
+                              {t("admin.userLabel")}
                             </span>
                           )}
                         </td>
                         <td className="px-3 py-2.5 text-right">
                           <Button size="sm" variant="outline" onClick={() => openEdit(u)}>
                             <Sliders className="mr-1.5 h-3.5 w-3.5" />
-                            Manage
+                            {t("admin.manage")}
                           </Button>
                         </td>
                       </tr>
