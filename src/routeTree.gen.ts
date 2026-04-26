@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SubscribeRouteImport } from './routes/subscribe'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as HistoryRouteImport } from './routes/history'
+import { Route as DeviceLockedRouteImport } from './routes/device-locked'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
@@ -30,6 +31,11 @@ const ScanRoute = ScanRouteImport.update({
 const HistoryRoute = HistoryRouteImport.update({
   id: '/history',
   path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeviceLockedRoute = DeviceLockedRouteImport.update({
+  id: '/device-locked',
+  path: '/device-locked',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/device-locked': typeof DeviceLockedRoute
   '/history': typeof HistoryRoute
   '/scan': typeof ScanRoute
   '/subscribe': typeof SubscribeRoute
@@ -67,6 +74,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/device-locked': typeof DeviceLockedRoute
   '/history': typeof HistoryRoute
   '/scan': typeof ScanRoute
   '/subscribe': typeof SubscribeRoute
@@ -77,6 +85,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/device-locked': typeof DeviceLockedRoute
   '/history': typeof HistoryRoute
   '/scan': typeof ScanRoute
   '/subscribe': typeof SubscribeRoute
@@ -88,17 +97,27 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/auth'
+    | '/device-locked'
     | '/history'
     | '/scan'
     | '/subscribe'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/admin' | '/auth' | '/history' | '/scan' | '/subscribe'
+  to:
+    | '/'
+    | '/about'
+    | '/admin'
+    | '/auth'
+    | '/device-locked'
+    | '/history'
+    | '/scan'
+    | '/subscribe'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/admin'
     | '/auth'
+    | '/device-locked'
     | '/history'
     | '/scan'
     | '/subscribe'
@@ -109,6 +128,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
+  DeviceLockedRoute: typeof DeviceLockedRoute
   HistoryRoute: typeof HistoryRoute
   ScanRoute: typeof ScanRoute
   SubscribeRoute: typeof SubscribeRoute
@@ -135,6 +155,13 @@ declare module '@tanstack/react-router' {
       path: '/history'
       fullPath: '/history'
       preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/device-locked': {
+      id: '/device-locked'
+      path: '/device-locked'
+      fullPath: '/device-locked'
+      preLoaderRoute: typeof DeviceLockedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -173,6 +200,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
+  DeviceLockedRoute: DeviceLockedRoute,
   HistoryRoute: HistoryRoute,
   ScanRoute: ScanRoute,
   SubscribeRoute: SubscribeRoute,

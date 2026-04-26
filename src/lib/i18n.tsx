@@ -54,6 +54,18 @@ const fr: Dict = {
   "device.switchIn": "Changement d'appareil possible dans",
   "device.noDeviceFingerprint": "Aucun appareil enregistré. Cet appareil sera verrouillé 48h dès la prochaine connexion.",
 
+  // Device-locked screen (full page)
+  "deviceLocked.body": "Votre compte est déjà actif sur un autre appareil. Vous pourrez vous reconnecter depuis cet appareil une fois le compte à rebours terminé.",
+  "deviceLocked.timeRemaining": "Temps restant",
+  "deviceLocked.thisDevice": "Empreinte de cet appareil",
+  "deviceLocked.refresh": "Vérifier maintenant",
+  "deviceLocked.checking": "Vérification…",
+  "deviceLocked.refreshed": "Temps restant mis à jour.",
+  "deviceLocked.refreshError": "Vérification impossible. Réessayez dans un instant.",
+  "deviceLocked.unlocked": "Appareil débloqué — connexion autorisée.",
+  "deviceLocked.canRetryNow": "Vous pouvez réessayer de vous connecter dès maintenant.",
+  "deviceLocked.backHome": "Retour à l'accueil",
+
   // Admin device section
   "admin.deviceSection": "Appareil de l'utilisateur",
   "admin.deviceLoading": "Vérification du statut…",
