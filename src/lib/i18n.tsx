@@ -365,6 +365,18 @@ const en: Dict = {
   "device.switchIn": "Device switch available in",
   "device.noDeviceFingerprint": "No device registered. This device will be locked for 48h on next sign-in.",
 
+  // Device-locked screen (full page)
+  "deviceLocked.body": "Your account is already active on another device. You will be able to sign in from this device once the countdown ends.",
+  "deviceLocked.timeRemaining": "Time remaining",
+  "deviceLocked.thisDevice": "This device fingerprint",
+  "deviceLocked.refresh": "Check now",
+  "deviceLocked.checking": "Checking…",
+  "deviceLocked.refreshed": "Remaining time updated.",
+  "deviceLocked.refreshError": "Check failed. Try again in a moment.",
+  "deviceLocked.unlocked": "Device unlocked — sign-in allowed.",
+  "deviceLocked.canRetryNow": "You can try signing in again now.",
+  "deviceLocked.backHome": "Back to home",
+
   // Admin device section
   "admin.deviceSection": "User device",
   "admin.deviceLoading": "Checking status…",
