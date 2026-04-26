@@ -8,10 +8,34 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { PLANS, USDT_WALLET, type Plan } from "@/lib/plans";
 import { toast } from "sonner";
-import { Copy, Crown, Loader2, CheckCircle2, Clock, XCircle, QrCode } from "lucide-react";
+import { Copy, Crown, Loader2, CheckCircle2, Clock, XCircle, QrCode, Info, Eye, Lock } from "lucide-react";
 import usdtQrCode from "@/assets/usdt-trc20-qr.jpg";
+
+const PENDING_PLAN_KEY = "node47.pendingPlan";
+
+const SAVINGS_KEY: Record<string, string> = {
+  "1d": "sub.savings.none",
+  "3d": "sub.savings.17",
+  "7d": "sub.savings.50",
+  "1m": "sub.savings.42",
+};
+
+const TOOLTIP_KEY: Record<string, string> = {
+  "1d": "sub.tooltip.1d",
+  "3d": "sub.tooltip.3d",
+  "7d": "sub.tooltip.7d",
+  "1m": "sub.tooltip.1m",
+};
+
+const BEST_FOR_KEY: Record<string, string> = {
+  "1d": "sub.bestFor.1d",
+  "3d": "sub.bestFor.3d",
+  "7d": "sub.bestFor.7d",
+  "1m": "sub.bestFor.1m",
+};
 
 export const Route = createFileRoute("/subscribe")({
   component: SubscribePage,
