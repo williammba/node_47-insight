@@ -305,12 +305,24 @@ function AdminPage() {
 
   const resetDevice = async () => {
     if (!editing) return;
-    if (!confirm(`Réinitialiser l'appareil enregistré pour ${editing.email ?? editing.user_id} ? L'utilisateur pourra se connecter immédiatement depuis un nouvel appareil.`))
+    const label = editing.email ?? editing.user_id;
+    let summary = "";
+    if (deviceStatus?.targetAdmin) {
+      summary = ` (${t("admin.deviceTargetAdmin")})`;
+    } else if (!deviceStatus?.hasDevice) {
+      summary = ` (${t("admin.deviceNone")})`;
+    } else if (deviceStatus.locked) {
+      summary = ` — ${t("admin.deviceLocked")} ${formatWaitHours(deviceStatus.waitHours)}.`;
+    } else {
+      summary = ` — ${t("admin.deviceFree")}`;
+    }
+    if (!confirm(`${t("admin.deviceResetConfirm")}\n\n${label}${summary}\n\n${t("admin.deviceResetHelp")}`))
       return;
     setDialogBusy(true);
     try {
       await resetDeviceFn({ data: { userId: editing.user_id } });
-      toast.success("Appareil réinitialisé. L'utilisateur peut maintenant se connecter ailleurs.");
+      toast.success(t("admin.deviceResetDone"));
+      await loadDeviceStatus(editing.user_id);
     } catch (e) {
       toast.error(await errMsg(e, "Échec de la réinitialisation"));
     } finally {
