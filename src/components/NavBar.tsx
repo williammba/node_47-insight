@@ -74,6 +74,13 @@ export function NavBar() {
         </Link>
 
         <nav className="flex items-center gap-1.5 sm:gap-3">
+          <Link to="/about" className="hidden sm:block">
+            <Button size="sm" variant="ghost">{t("nav.about")}</Button>
+          </Link>
+          <Link to="/subscribe" className="hidden sm:block">
+            <Button size="sm" variant="ghost">{t("nav.plans")}</Button>
+          </Link>
+
           {user && (
             <>
               {hasActiveSubscription ? (
@@ -82,7 +89,7 @@ export function NavBar() {
                   {t("nav.active")}
                 </span>
               ) : (
-                <Link to="/subscribe">
+                <Link to="/subscribe" className="sm:hidden">
                   <Button size="sm" variant="outline" className="border-primary text-primary hover:bg-primary/10">
                     <Crown className="mr-1.5 h-3.5 w-3.5" />
                     <span>{t("nav.plans")}</span>
