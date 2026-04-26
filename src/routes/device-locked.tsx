@@ -101,37 +101,39 @@ function DeviceLockedPage() {
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      // Re-attempt a sign-in claim. We need an active session to call claim.
-      // If user has no session, we just recompute remaining time from storage.
+      // If a session still exists, retry the device claim against the server.
+      // This both gives the user a chance to unlock immediately AND resyncs the
+      // remaining time with server truth.
       const { data: sessionData } = await supabase.auth.getSession();
-      if (!sessionData.session) {
-        // Try to revive countdown from storage only
-        const stored = readStoredLock();
-        if (stored) setUnlockAt(stored.unlockAt);
+      if (sessionData.session) {
+        const res = await claimFn({
+          data: {
+            deviceId: getOrCreateDeviceId(),
+            userAgent: getUserAgent(),
+            deviceToken: getDeviceToken() || undefined,
+          },
+        });
+
+        if (res.ok) {
+          if (res.token) setDeviceToken(res.token);
+          clearStoredLock();
+          toast.success(t("deviceLocked.unlocked"));
+          navigate({ to: "/" });
+          return;
+        }
+
+        // Still locked — resync countdown with server-truth.
+        writeStoredLock(res.waitHours);
+        setUnlockAt(Date.now() + Math.max(0, res.waitHours) * 3_600_000);
         toast.info(t("deviceLocked.refreshed"));
         return;
       }
 
-      const res = await claimFn({
-        data: {
-          deviceId: getOrCreateDeviceId(),
-          userAgent: getUserAgent(),
-          deviceToken: getDeviceToken() || undefined,
-        },
-      });
-
-      if (res.ok) {
-        if (res.token) setDeviceToken(res.token);
-        clearStoredLock();
-        toast.success(t("deviceLocked.unlocked"));
-        navigate({ to: "/" });
-        return;
-      }
-
-      // Still locked — resync countdown with server-truth
-      const newUnlockAt = Date.now() + Math.max(0, res.waitHours) * 3_600_000;
-      writeStoredLock(res.waitHours);
-      setUnlockAt(newUnlockAt);
+      // No active session — just re-read the stored unlock time so the user
+      // sees the live remaining countdown clearly.
+      const stored = readStoredLock();
+      if (stored) setUnlockAt(stored.unlockAt);
+      setNow(Date.now());
       toast.info(t("deviceLocked.refreshed"));
     } catch (e) {
       console.error("[device-locked] refresh failed", e);
