@@ -1,12 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { useT } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { LogoMark } from "@/components/Logo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
@@ -15,6 +17,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
+  const t = useT();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -38,29 +41,27 @@ function AuthPage() {
         });
         if (error) throw error;
 
-        // If email confirmation is required, no session is returned.
         if (!data.session) {
-          // Try to sign in immediately — works when auto-confirm is on.
           const { error: signInErr } = await supabase.auth.signInWithPassword({
             email,
             password,
           });
           if (signInErr) {
-            toast.success("Account created. Check your email to confirm, then sign in.");
+            toast.success(t("auth.checkEmail"));
             setMode("signin");
             return;
           }
         }
-        toast.success("Welcome to the desk.");
+        toast.success(t("auth.welcome"));
         navigate({ to: "/" });
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        toast.success("Welcome to the desk.");
+        toast.success(t("auth.welcome"));
         navigate({ to: "/" });
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Authentication failed");
+      toast.error(err instanceof Error ? err.message : t("auth.failed"));
     } finally {
       setBusy(false);
     }
@@ -69,6 +70,9 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
+        <div className="mb-3 flex justify-end">
+          <LanguageSwitcher />
+        </div>
         <Link to="/" className="mb-8 flex flex-col items-center gap-3">
           <LogoMark size={56} />
           <div className="text-center">
@@ -91,7 +95,7 @@ function AuthPage() {
                   mode === "signin" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
                 }`}
               >
-                Sign in
+                {t("auth.signin")}
               </button>
               <button
                 type="button"
@@ -100,13 +104,13 @@ function AuthPage() {
                   mode === "signup" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
                 }`}
               >
-                Create account
+                {t("auth.signup")}
               </button>
             </div>
 
             <form onSubmit={handle} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("auth.email")}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -118,7 +122,7 @@ function AuthPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{t("auth.password")}</Label>
                 <Input
                   id="password"
                   type="password"
@@ -130,12 +134,12 @@ function AuthPage() {
                 />
               </div>
               <Button type="submit" disabled={busy} className="w-full gradient-signal text-primary-foreground">
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signin" ? "ENTER DESK" : "CREATE ACCOUNT"}
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signin" ? t("auth.enterDesk") : t("auth.createAccount")}
               </Button>
             </form>
 
             <p className="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-              No clarity = NO BET
+              {t("auth.tagline")}
             </p>
           </CardContent>
         </Card>

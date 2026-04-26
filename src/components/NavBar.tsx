@@ -1,7 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { useT } from "@/lib/i18n";
 import { LogoMark } from "@/components/Logo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -23,6 +25,7 @@ import {
 import { toast } from "sonner";
 
 export function NavBar() {
+  const t = useT();
   const { user, isAdmin, hasActiveSubscription, subscriptionExpiresAt, signOut, refresh } =
     useAuth();
   const navigate = useNavigate();
@@ -37,19 +40,19 @@ export function NavBar() {
     setRefreshing(true);
     try {
       await refresh();
-      toast.success("Access re-synced", {
+      toast.success(t("nav.accessResynced"), {
         description: hasActiveSubscription
-          ? `Subscription active${
+          ? `${t("nav.subActiveUntil")} ${
               subscriptionExpiresAt
-                ? ` until ${new Date(subscriptionExpiresAt).toLocaleDateString()}`
+                ? new Date(subscriptionExpiresAt).toLocaleDateString()
                 : ""
             }${isAdmin ? " · admin" : ""}`
           : isAdmin
-            ? "Admin access confirmed"
-            : "No active subscription",
+            ? t("nav.adminConfirmed")
+            : t("nav.noActiveSub"),
       });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Refresh failed");
+      toast.error(e instanceof Error ? e.message : t("nav.refreshFailed"));
     } finally {
       setRefreshing(false);
     }
@@ -70,32 +73,31 @@ export function NavBar() {
           </div>
         </Link>
 
-        <nav className="flex items-center gap-2 sm:gap-3">
+        <nav className="flex items-center gap-1.5 sm:gap-3">
           {user && (
             <>
               {hasActiveSubscription ? (
                 <span className="hidden items-center gap-1.5 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary sm:inline-flex">
                   <span className="pulse-dot" />
-                  ACTIVE
+                  {t("nav.active")}
                 </span>
               ) : (
                 <Link to="/subscribe">
                   <Button size="sm" variant="outline" className="border-primary text-primary hover:bg-primary/10">
                     <Crown className="mr-1.5 h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Forfaits</span>
-                    <span className="sm:hidden">Plans</span>
+                    <span>{t("nav.plans")}</span>
                   </Button>
                 </Link>
               )}
 
               <Link to="/scan" className="hidden sm:block">
-                <Button size="sm" variant="ghost">Scan</Button>
+                <Button size="sm" variant="ghost">{t("nav.scan")}</Button>
               </Link>
 
               <Link to="/history">
                 <Button size="sm" variant="ghost">
                   <HistoryIcon className="h-4 w-4" />
-                  <span className="ml-1.5 hidden sm:inline">Historique</span>
+                  <span className="ml-1.5 hidden sm:inline">{t("nav.history")}</span>
                 </Button>
               </Link>
 
@@ -103,10 +105,12 @@ export function NavBar() {
                 <Link to="/admin">
                   <Button size="sm" variant="ghost">
                     <ShieldCheck className="h-4 w-4" />
-                    <span className="ml-1.5 hidden sm:inline">Admin</span>
+                    <span className="ml-1.5 hidden sm:inline">{t("nav.admin")}</span>
                   </Button>
                 </Link>
               )}
+
+              <LanguageSwitcher />
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -131,12 +135,12 @@ export function NavBar() {
                             : "border-border bg-secondary/40 text-muted-foreground"
                         }`}
                       >
-                        {hasActiveSubscription ? "active" : "no sub"}
+                        {hasActiveSubscription ? t("nav.statusActive") : t("nav.statusNoSub")}
                       </span>
                     </div>
                     {hasActiveSubscription && subscriptionExpiresAt && (
                       <div className="mt-1 text-[11px] text-muted-foreground">
-                        Until {new Date(subscriptionExpiresAt).toLocaleDateString()}
+                        {t("nav.until")} {new Date(subscriptionExpiresAt).toLocaleDateString()}
                       </div>
                     )}
                   </DropdownMenuLabel>
@@ -145,38 +149,38 @@ export function NavBar() {
                     <RefreshCw
                       className={`mr-2 h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
                     />
-                    Refresh my access
+                    {t("nav.refreshAccess")}
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to="/scan">
                       <UserCircle2 className="mr-2 h-4 w-4" />
-                      Console de scan
+                      {t("nav.console")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to="/subscribe">
                       <Wallet className="mr-2 h-4 w-4" />
-                      Forfaits
+                      {t("nav.plans")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to="/history">
                       <HistoryIcon className="mr-2 h-4 w-4" />
-                      Historique
+                      {t("nav.history")}
                     </Link>
                   </DropdownMenuItem>
                   {isAdmin && (
                     <DropdownMenuItem asChild>
                       <Link to="/admin">
                         <ShieldCheck className="mr-2 h-4 w-4" />
-                        Admin desk
+                        {t("nav.adminDesk")}
                       </Link>
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={handleSignOut} className="text-nobet focus:text-nobet">
                     <LogOut className="mr-2 h-4 w-4" />
-                    Déconnexion
+                    {t("nav.signout")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -184,18 +188,19 @@ export function NavBar() {
           )}
           {!user && (
             <>
+              <LanguageSwitcher />
               <Link
                 to="/auth"
                 className="text-sm text-muted-foreground transition hover:text-foreground"
               >
-                Connexion
+                {t("nav.signin")}
               </Link>
               <Link to="/auth">
                 <Button
                   size="sm"
                   className="rounded-md bg-primary px-4 font-mono text-xs font-bold uppercase tracking-[0.2em] text-primary-foreground hover:bg-primary/90"
                 >
-                  S'INSCRIRE
+                  {t("nav.signup")}
                 </Button>
               </Link>
             </>
@@ -207,6 +212,7 @@ export function NavBar() {
 }
 
 export function Footer() {
+  const t = useT();
   return (
     <footer className="mt-20 border-t border-border bg-background/40">
       <div className="mx-auto max-w-6xl px-4 py-12">
@@ -221,33 +227,31 @@ export function Footer() {
             </div>
           </div>
         </div>
-        <p className="mt-4 max-w-md text-sm text-muted-foreground">
-          Scan. Validate. Execute. Le moteur de filtrage des marchés football pour traders disciplinés.
-        </p>
+        <p className="mt-4 max-w-md text-sm text-muted-foreground">{t("footer.tagline")}</p>
 
         <div className="mt-10 grid gap-10 sm:grid-cols-2">
           <div>
-            <div className="font-mono text-xs uppercase tracking-[0.25em] text-primary">PRODUIT</div>
+            <div className="font-mono text-xs uppercase tracking-[0.25em] text-primary">{t("footer.product")}</div>
             <ul className="mt-4 space-y-3 text-sm">
-              <li><Link to="/subscribe" className="text-muted-foreground hover:text-foreground">Forfaits</Link></li>
-              <li><Link to="/" hash="methodologie" className="text-muted-foreground hover:text-foreground">Méthodologie</Link></li>
-              <li><Link to="/" hash="faq" className="text-muted-foreground hover:text-foreground">FAQ</Link></li>
+              <li><Link to="/subscribe" className="text-muted-foreground hover:text-foreground">{t("nav.plans")}</Link></li>
+              <li><Link to="/" hash="methodologie" className="text-muted-foreground hover:text-foreground">{t("footer.methodology")}</Link></li>
+              <li><Link to="/" hash="faq" className="text-muted-foreground hover:text-foreground">{t("footer.faq")}</Link></li>
             </ul>
           </div>
           <div>
-            <div className="font-mono text-xs uppercase tracking-[0.25em] text-primary">COMPTE</div>
+            <div className="font-mono text-xs uppercase tracking-[0.25em] text-primary">{t("footer.account")}</div>
             <ul className="mt-4 space-y-3 text-sm">
-              <li><Link to="/auth" className="text-muted-foreground hover:text-foreground">Connexion</Link></li>
-              <li><Link to="/auth" className="text-muted-foreground hover:text-foreground">Créer un compte</Link></li>
+              <li><Link to="/auth" className="text-muted-foreground hover:text-foreground">{t("footer.signin")}</Link></li>
+              <li><Link to="/auth" className="text-muted-foreground hover:text-foreground">{t("footer.signup")}</Link></li>
             </ul>
           </div>
         </div>
 
         <div className="mt-12 space-y-2 border-t border-border pt-6 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} Node_47 — Tous droits réservés.</p>
+          <p>© {new Date().getFullYear()} Node_47 — {t("footer.rights")}</p>
           <p className="flex items-center gap-2">
             <span className="text-banker">⚠</span>
-            Outil d'analyse — pas un conseil de paris. Jeu réservé aux 18+.
+            {t("footer.disclaimer")}
           </p>
         </div>
       </div>

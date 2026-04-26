@@ -1,31 +1,33 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Trophy, Crown, Target, AlertTriangle, TrendingDown, TrendingUp, Activity } from "lucide-react";
 import { parseScan, decisionKind, trapKind, type MatchCard } from "@/lib/parseScan";
+import { useT } from "@/lib/i18n";
 
 export function ScanCards({ text }: { text: string }) {
+  const t = useT();
   const parsed = parseScan(text);
 
   const noCards = parsed.cards.length === 0;
+  const matchLabel = parsed.cards.length === 1 ? t("cards.match") : t("cards.matches");
+  const pickLabel = parsed.topPicks.length === 1 ? t("cards.topPick") : t("cards.topPicks");
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between rounded-md border border-border bg-secondary/40 px-4 py-2.5">
         <span className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
-          &gt; Scan Output
+          {t("cards.scanOutput")}
         </span>
         <span className="font-mono text-[10px] text-muted-foreground">
-          {parsed.cards.length} match{parsed.cards.length === 1 ? "" : "es"} · {parsed.topPicks.length} top pick{parsed.topPicks.length === 1 ? "" : "s"}
+          {parsed.cards.length} {matchLabel} · {parsed.topPicks.length} {pickLabel}
         </span>
       </div>
 
-      {/* Top picks */}
       {parsed.topPicks.length > 0 && (
         <Card className="border-banker/40 bg-gradient-to-br from-banker/10 to-transparent shadow-card">
           <CardContent className="p-5">
             <div className="mb-4 flex items-center gap-2">
               <Trophy className="h-4 w-4 text-banker" />
-              <h3 className="font-mono text-xs uppercase tracking-[0.25em] text-banker">Top Picks</h3>
+              <h3 className="font-mono text-xs uppercase tracking-[0.25em] text-banker">{t("cards.topPicksTitle")}</h3>
             </div>
             <div className="grid gap-2 sm:grid-cols-3">
               {parsed.topPicks.slice(0, 5).map((pick) => (
@@ -51,23 +53,21 @@ export function ScanCards({ text }: { text: string }) {
         </Card>
       )}
 
-      {/* Banker callout */}
       {parsed.banker && (
         <Card className="border-banker bg-banker/10 shadow-glow">
           <CardContent className="flex items-start gap-3 p-4">
             <Crown className="mt-0.5 h-5 w-5 shrink-0 text-banker" />
             <div className="flex-1">
-              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-banker">Banker</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-banker">{t("cards.banker")}</p>
               <p className="text-base font-bold">{parsed.banker.match}</p>
               {parsed.banker.score && (
-                <p className="mt-0.5 font-mono text-xs text-banker/80">Score {parsed.banker.score}</p>
+                <p className="mt-0.5 font-mono text-xs text-banker/80">{t("cards.score")} {parsed.banker.score}</p>
               )}
             </div>
           </CardContent>
         </Card>
       )}
 
-      {/* Match cards */}
       {parsed.cards.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
           {parsed.cards.map((card, i) => (
@@ -76,13 +76,12 @@ export function ScanCards({ text }: { text: string }) {
         </div>
       )}
 
-      {/* Empty state — show raw output */}
       {noCards && (
         <Card className="border-border bg-card/60">
           <CardContent className="p-5">
             <div className="mb-3 flex items-center gap-2 text-muted-foreground">
               <AlertTriangle className="h-4 w-4" />
-              <span className="font-mono text-xs uppercase tracking-wider">No structured cards detected</span>
+              <span className="font-mono text-xs uppercase tracking-wider">{t("cards.noStructured")}</span>
             </div>
             <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-muted-foreground">
               {text}
@@ -96,6 +95,7 @@ export function ScanCards({ text }: { text: string }) {
 }
 
 function MatchCardView({ card }: { card: MatchCard }) {
+  const t = useT();
   const dk = decisionKind(card.decision);
   const tk = trapKind(card.trapLevel);
 
@@ -150,23 +150,21 @@ function MatchCardView({ card }: { card: MatchCard }) {
       </div>
 
       <CardContent className="space-y-3 p-4">
-        {/* Score + Stake row */}
         <div className="flex items-center justify-between gap-3">
           {card.score && (
             <div className="flex-1 rounded-md border border-primary/30 bg-primary/5 px-3 py-2">
-              <p className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Score</p>
+              <p className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">{t("cards.score")}</p>
               <p className="font-mono text-base font-bold text-primary">{card.score}</p>
             </div>
           )}
           {card.stake && (
             <div className="flex-1 rounded-md border border-banker/30 bg-banker/5 px-3 py-2">
-              <p className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Stake</p>
+              <p className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">{t("cards.stake")}</p>
               <p className="font-mono text-base font-bold text-banker">{card.stake}</p>
             </div>
           )}
         </div>
 
-        {/* Trap + Bookmaker pills */}
         <div className="flex flex-wrap gap-2">
           {card.trapLevel && (
             <span className={`rounded-sm border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${trapStyles}`}>
@@ -185,21 +183,19 @@ function MatchCardView({ card }: { card: MatchCard }) {
           )}
         </div>
 
-        {/* Detail grid */}
         <dl className="grid grid-cols-2 gap-2 text-xs">
           {card.oddsRating && (
-            <Detail label="Odds Rating" value={card.oddsRating} />
+            <Detail label={t("cards.oddsRating")} value={card.oddsRating} />
           )}
           {card.oddsMovement && (
-            <Detail label="Movement" value={card.oddsMovement} icon={movementIcon} />
+            <Detail label={t("cards.movement")} value={card.oddsMovement} icon={movementIcon} />
           )}
-          {card.lineup && <Detail label="Lineup" value={card.lineup} fullWidth />}
+          {card.lineup && <Detail label={t("cards.lineup")} value={card.lineup} fullWidth />}
         </dl>
 
-        {/* Reason */}
         {card.reason && (
           <div className="rounded-md border border-border bg-background/40 p-3">
-            <p className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Reason</p>
+            <p className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">{t("cards.reason")}</p>
             <p className="mt-1 text-xs leading-relaxed text-foreground/90">{card.reason}</p>
           </div>
         )}

@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { useT } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { NavBar, Footer } from "@/components/NavBar";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,6 +19,7 @@ interface ScanRow {
 }
 
 function HistoryPage() {
+  const t = useT();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [scans, setScans] = useState<ScanRow[]>([]);
@@ -51,12 +53,12 @@ function HistoryPage() {
       <NavBar />
       <main className="mx-auto max-w-4xl px-4 py-8">
         <h1 className="mb-6 font-mono text-2xl font-bold">
-          &gt; <span className="text-primary">SCAN HISTORY</span>
+          &gt; <span className="text-primary">{t("hist.title")}</span>
         </h1>
         {scans.length === 0 && (
           <Card className="border-dashed border-border bg-transparent">
             <CardContent className="p-10 text-center font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-              No scans yet
+              {t("hist.empty")}
             </CardContent>
           </Card>
         )}
