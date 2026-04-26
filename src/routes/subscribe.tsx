@@ -326,21 +326,22 @@ function SubscribePage() {
 }
 
 function StatusBadge({ status }: { status: string }) {
+  const t = useT();
   if (status === "approved")
     return (
       <span className="inline-flex items-center gap-1 rounded-md border border-bet/40 bg-bet/10 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-bet">
-        <CheckCircle2 className="h-3 w-3" /> Approved
+        <CheckCircle2 className="h-3 w-3" /> {t("sub.approved")}
       </span>
     );
   if (status === "rejected")
     return (
       <span className="inline-flex items-center gap-1 rounded-md border border-nobet/40 bg-nobet/10 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-nobet">
-        <XCircle className="h-3 w-3" /> Rejected
+        <XCircle className="h-3 w-3" /> {t("sub.rejected")}
       </span>
     );
   return (
     <span className="inline-flex items-center gap-1 rounded-md border border-banker/40 bg-banker/10 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-banker">
-      <Clock className="h-3 w-3" /> Pending
+      <Clock className="h-3 w-3" /> {t("sub.pending")}
     </span>
   );
 }
