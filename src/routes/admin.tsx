@@ -98,8 +98,7 @@ function AdminPage() {
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/auth" });
-    if (!loading && user && !isAdmin) navigate({ to: "/" });
-  }, [user, loading, isAdmin, navigate]);
+  }, [user, loading, navigate]);
 
   const loadPayments = async () => {
     const { data } = await supabase
