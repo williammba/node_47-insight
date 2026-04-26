@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/lib/auth";
+import { useT } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { NavBar, Footer } from "@/components/NavBar";
 import { Card, CardContent } from "@/components/ui/card";
@@ -71,6 +72,7 @@ interface PR {
 }
 
 function AdminPage() {
+  const t = useT();
   const { user, loading, isAdmin, refresh } = useAuth();
   const navigate = useNavigate();
 
@@ -287,25 +289,25 @@ function AdminPage() {
             <Lock className="h-7 w-7 text-nobet" />
           </div>
           <h1 className="font-mono text-2xl font-bold uppercase tracking-tight">
-            Access denied
+            {t("admin.accessDenied")}
           </h1>
           <p className="mt-3 text-sm text-muted-foreground">
-            The Admin Desk is restricted to operators with the{" "}
-            <span className="font-mono text-foreground">admin</span> role.
-            Your current account does not have access.
+            {t("admin.accessDeniedBody1")}{" "}
+            <span className="font-mono text-foreground">admin</span>
+            {t("admin.accessDeniedBody2")}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Button onClick={() => navigate({ to: "/" })} className="gradient-signal text-primary-foreground">
-              Return to desk
+              {t("admin.return")}
             </Button>
             <Button
               variant="outline"
               onClick={async () => {
                 await refresh();
-                toast.success("Access re-synced");
+                toast.success(t("nav.accessResynced"));
               }}
             >
-              Refresh my access
+              {t("nav.refreshAccess")}
             </Button>
           </div>
         </main>
@@ -341,25 +343,25 @@ function AdminPage() {
         <div className="mb-6 flex items-center gap-2">
           <ShieldCheck className="h-5 w-5 text-banker" />
           <h1 className="font-mono text-2xl font-bold">
-            &gt; <span className="text-banker">ADMIN DESK</span>
+            &gt; <span className="text-banker">{t("admin.deskTitle")}</span>
           </h1>
         </div>
 
         {/* Stats */}
         <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatCard label="Users" value={totals.users} icon={<Users className="h-4 w-4" />} />
+          <StatCard label={t("admin.users")} value={totals.users} icon={<Users className="h-4 w-4" />} />
           <StatCard
-            label="Active subs"
+            label={t("admin.activeSubs")}
             value={totals.active}
             icon={<Crown className="h-4 w-4 text-banker" />}
           />
           <StatCard
-            label="Scans today"
+            label={t("admin.scansToday")}
             value={totals.scansToday}
             icon={<Activity className="h-4 w-4 text-primary" />}
           />
           <StatCard
-            label="Scans total"
+            label={t("admin.scansTotal")}
             value={totals.scansTotal}
             icon={<Activity className="h-4 w-4" />}
           />
@@ -368,10 +370,10 @@ function AdminPage() {
         <Tabs defaultValue="users" className="w-full">
           <TabsList className="mb-4">
             <TabsTrigger value="users">
-              <Users className="mr-1.5 h-4 w-4" /> Users
+              <Users className="mr-1.5 h-4 w-4" /> {t("admin.tabUsers")}
             </TabsTrigger>
             <TabsTrigger value="payments">
-              <Wallet /> Payments {pending.length > 0 && `(${pending.length})`}
+              <Wallet /> {t("admin.tabPayments")} {pending.length > 0 && `(${pending.length})`}
             </TabsTrigger>
           </TabsList>
 
@@ -380,14 +382,14 @@ function AdminPage() {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Search by email, name, or user id…"
+                  placeholder={t("admin.searchPlaceholder")}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-9"
                 />
               </div>
               <Button variant="outline" onClick={loadUsers} disabled={usersLoading}>
-                {usersLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Refresh"}
+                {usersLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("common.refresh")}
               </Button>
             </div>
 
@@ -400,7 +402,7 @@ function AdminPage() {
             ) : filteredUsers.length === 0 ? (
               <Card className="border-dashed border-border bg-transparent">
                 <CardContent className="p-6 text-center font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                  No users
+                  {t("admin.noUsers")}
                 </CardContent>
               </Card>
             ) : (
@@ -408,11 +410,11 @@ function AdminPage() {
                 <table className="w-full text-sm">
                   <thead className="bg-secondary/40 text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                     <tr>
-                      <th className="px-3 py-2.5">User</th>
-                      <th className="px-3 py-2.5">Subscription</th>
-                      <th className="px-3 py-2.5 text-center">Scans (today / total)</th>
-                      <th className="px-3 py-2.5 text-center">Role</th>
-                      <th className="px-3 py-2.5 text-right">Actions</th>
+                      <th className="px-3 py-2.5">{t("admin.thUser")}</th>
+                      <th className="px-3 py-2.5">{t("admin.thSub")}</th>
+                      <th className="px-3 py-2.5 text-center">{t("admin.thScans")}</th>
+                      <th className="px-3 py-2.5 text-center">{t("admin.thRole")}</th>
+                      <th className="px-3 py-2.5 text-right">{t("admin.thActions")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -434,11 +436,11 @@ function AdminPage() {
                                 {u.active_subscription.plan}
                               </div>
                               <div className="text-[11px] text-muted-foreground">
-                                until {new Date(u.active_subscription.expires_at).toLocaleDateString()}
+                                {t("admin.until")} {new Date(u.active_subscription.expires_at).toLocaleDateString()}
                               </div>
                             </div>
                           ) : (
-                            <span className="font-mono text-xs text-nobet">none</span>
+                            <span className="font-mono text-xs text-nobet">{t("admin.none")}</span>
                           )}
                         </td>
                         <td className="px-3 py-2.5 text-center font-mono text-xs">
@@ -454,18 +456,18 @@ function AdminPage() {
                         <td className="px-3 py-2.5 text-center">
                           {u.is_admin ? (
                             <span className="inline-flex items-center gap-1 rounded border border-banker/40 bg-banker/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-banker">
-                              <ShieldCheck className="h-3 w-3" /> admin
+                              <ShieldCheck className="h-3 w-3" /> {t("admin.adminLabel")}
                             </span>
                           ) : (
                             <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                              user
+                              {t("admin.userLabel")}
                             </span>
                           )}
                         </td>
                         <td className="px-3 py-2.5 text-right">
                           <Button size="sm" variant="outline" onClick={() => openEdit(u)}>
                             <Sliders className="mr-1.5 h-3.5 w-3.5" />
-                            Manage
+                            {t("admin.manage")}
                           </Button>
                         </td>
                       </tr>
@@ -479,13 +481,13 @@ function AdminPage() {
           <TabsContent value="payments" className="space-y-6">
             <div>
               <h2 className="mb-3 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                Pending requests ({pending.length})
+                {t("admin.pending")} ({pending.length})
               </h2>
               <div className="space-y-3">
                 {pending.length === 0 && (
                   <Card className="border-dashed border-border bg-transparent">
                     <CardContent className="p-6 text-center font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                      Queue clear
+                      {t("admin.queueClear")}
                     </CardContent>
                   </Card>
                 )}
@@ -515,7 +517,7 @@ function AdminPage() {
                         <code className="break-all font-mono text-xs">{r.tx_hash}</code>
                       </div>
                       <Input
-                        placeholder="Optional note for the user…"
+                        placeholder={t("admin.optionalNote")}
                         value={notes[r.id] ?? ""}
                         onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })}
                       />
@@ -526,7 +528,7 @@ function AdminPage() {
                           className="flex-1 bg-bet text-bet-foreground hover:bg-bet/90"
                         >
                           <CheckCircle2 className="mr-2 h-4 w-4" />
-                          Approve · grant {r.duration_days}d
+                          {t("admin.approve")} {r.duration_days}d
                         </Button>
                         <Button
                           onClick={() => decide(r, "rejected")}
@@ -535,7 +537,7 @@ function AdminPage() {
                           className="border-nobet text-nobet hover:bg-nobet/10"
                         >
                           <XCircle className="mr-2 h-4 w-4" />
-                          Reject
+                          {t("admin.reject")}
                         </Button>
                       </div>
                     </CardContent>
@@ -546,7 +548,7 @@ function AdminPage() {
 
             <div>
               <h2 className="mb-3 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                Recent decisions
+                {t("admin.recentDecisions")}
               </h2>
               <div className="space-y-2">
                 {others.map((r) => (
@@ -580,7 +582,7 @@ function AdminPage() {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-mono">
-              &gt; MANAGE <span className="text-primary">USER</span>
+              &gt; {t("admin.manageUser")}
             </DialogTitle>
             <DialogDescription>
               {editing?.display_name ?? editing?.email ?? editing?.user_id}
@@ -592,19 +594,18 @@ function AdminPage() {
 
           {editing && (
             <div className="space-y-5 py-2">
-              {/* Subscription */}
               <section className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                    Subscription
+                    {t("admin.subscription")}
                   </Label>
                   {editing.active_subscription ? (
                     <span className="font-mono text-[11px] text-bet">
-                      ACTIVE · until{" "}
+                      {t("admin.subActive")}{" "}
                       {new Date(editing.active_subscription.expires_at).toLocaleDateString()}
                     </span>
                   ) : (
-                    <span className="font-mono text-[11px] text-nobet">INACTIVE</span>
+                    <span className="font-mono text-[11px] text-nobet">{t("admin.subInactive")}</span>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
@@ -615,7 +616,7 @@ function AdminPage() {
                     onChange={(e) => setGrantDays(e.target.value)}
                     className="w-24"
                   />
-                  <span className="text-sm text-muted-foreground">days</span>
+                  <span className="text-sm text-muted-foreground">{t("admin.days")}</span>
                   <Button
                     onClick={grantSub}
                     disabled={dialogBusy}
@@ -623,7 +624,7 @@ function AdminPage() {
                     size="sm"
                   >
                     <Crown className="mr-1.5 h-3.5 w-3.5" />
-                    Grant / Extend
+                    {t("admin.grantExtend")}
                   </Button>
                   {editing.active_subscription && (
                     <Button
@@ -633,16 +634,15 @@ function AdminPage() {
                       size="sm"
                       className="border-nobet text-nobet hover:bg-nobet/10"
                     >
-                      Revoke
+                      {t("admin.revoke")}
                     </Button>
                   )}
                 </div>
               </section>
 
-              {/* Scan usage */}
               <section className="space-y-2">
                 <Label className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  Scans today (limit: 2)
+                  {t("admin.scansLimit")}
                 </Label>
                 <div className="flex items-center gap-2">
                   <Input
@@ -659,7 +659,7 @@ function AdminPage() {
                     size="sm"
                     variant="outline"
                   >
-                    Set count
+                    {t("admin.setCount")}
                   </Button>
                   <Button
                     onClick={() => {
@@ -670,25 +670,23 @@ function AdminPage() {
                     size="sm"
                     variant="ghost"
                   >
-                    Reset to 0
+                    {t("admin.resetZero")}
                   </Button>
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  Set to 0 to give the user fresh scans for today, or to 2 to block remaining
-                  scans.
+                  {t("admin.scanHelp")}
                 </p>
               </section>
 
-              {/* Admin role */}
               <section className="space-y-2">
                 <Label className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  Role
+                  {t("admin.role")}
                 </Label>
                 <div className="flex items-center gap-2">
                   <span className="text-sm">
-                    Currently:{" "}
+                    {t("admin.currently")}{" "}
                     <span className={editing.is_admin ? "text-banker" : "text-muted-foreground"}>
-                      {editing.is_admin ? "admin" : "user"}
+                      {editing.is_admin ? t("admin.adminLabel") : t("admin.userLabel")}
                     </span>
                   </span>
                   <Button
@@ -701,19 +699,19 @@ function AdminPage() {
                     {editing.is_admin ? (
                       <>
                         <ShieldOff className="mr-1.5 h-3.5 w-3.5" />
-                        Revoke admin
+                        {t("admin.revokeAdmin")}
                       </>
                     ) : (
                       <>
                         <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
-                        Grant admin
+                        {t("admin.grantAdmin")}
                       </>
                     )}
                   </Button>
                 </div>
                 {editing.user_id === user.id && (
                   <p className="text-[11px] text-muted-foreground">
-                    You can&apos;t change your own admin role.
+                    {t("admin.cantChangeSelf")}
                   </p>
                 )}
               </section>
@@ -722,7 +720,7 @@ function AdminPage() {
 
           <DialogFooter>
             <Button variant="ghost" onClick={() => setEditing(null)}>
-              Close
+              {t("common.close")}
             </Button>
           </DialogFooter>
         </DialogContent>
