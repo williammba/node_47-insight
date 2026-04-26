@@ -169,18 +169,46 @@ export const adminGetUserDeviceStatus = createServerFn({ method: "POST" })
     if (roleErr) throw new Error(roleErr.message);
     if (!roleRow) throw new Error("Forbidden: admin role required");
 
-    const { data: rpc, error } = await supabaseAdmin.rpc("admin_get_device_status", {
-      _target_user_id: data.userId,
-    });
-    if (error) throw new Error(error.message);
-    const r = (rpc ?? {}) as Record<string, unknown>;
+    // Check if target is admin
+    const { data: targetAdminRow } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", data.userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    const targetAdmin = Boolean(targetAdminRow);
+
+    // Read device row directly (service-role bypasses RLS; we already verified caller is admin)
+    const { data: device, error: devErr } = await supabaseAdmin
+      .from("user_devices")
+      .select("device_id, last_seen_at, user_agent")
+      .eq("user_id", data.userId)
+      .maybeSingle();
+    if (devErr) throw new Error(devErr.message);
+
+    if (!device) {
+      return {
+        targetAdmin,
+        hasDevice: false,
+        locked: false,
+        waitHours: 0,
+        lastSeenAt: null,
+        userAgent: null,
+        deviceId: null,
+      };
+    }
+
+    const hoursSince =
+      (Date.now() - new Date(device.last_seen_at).getTime()) / 3_600_000;
+    const remaining = targetAdmin || hoursSince >= 48 ? 0 : Math.round((48 - hoursSince) * 100) / 100;
+
     return {
-      targetAdmin: Boolean(r.target_admin),
-      hasDevice: Boolean(r.has_device),
-      locked: Boolean(r.locked),
-      waitHours: Number(r.wait_hours ?? 0),
-      lastSeenAt: (r.last_seen_at as string | null) ?? null,
-      userAgent: (r.user_agent as string | null) ?? null,
-      deviceId: (r.device_id as string | null) ?? null,
+      targetAdmin,
+      hasDevice: true,
+      locked: remaining > 0,
+      waitHours: remaining,
+      lastSeenAt: device.last_seen_at,
+      userAgent: device.user_agent,
+      deviceId: device.device_id,
     };
   });
