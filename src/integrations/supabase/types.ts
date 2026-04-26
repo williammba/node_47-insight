@@ -163,6 +163,7 @@ export type Database = {
           claimed_at: string
           created_at: string
           device_id: string
+          device_token: string | null
           id: string
           last_seen_at: string
           updated_at: string
@@ -173,6 +174,7 @@ export type Database = {
           claimed_at?: string
           created_at?: string
           device_id: string
+          device_token?: string | null
           id?: string
           last_seen_at?: string
           updated_at?: string
@@ -183,6 +185,7 @@ export type Database = {
           claimed_at?: string
           created_at?: string
           device_id?: string
+          device_token?: string | null
           id?: string
           last_seen_at?: string
           updated_at?: string
@@ -217,10 +220,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      claim_device: {
-        Args: { _device_id: string; _user_agent: string; _user_id: string }
+      admin_reset_user_device: {
+        Args: { _target_user_id: string }
         Returns: Json
       }
+      claim_device:
+        | {
+            Args: { _device_id: string; _user_agent: string; _user_id: string }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _device_id: string
+              _device_token?: string
+              _user_agent: string
+              _user_id: string
+            }
+            Returns: Json
+          }
       has_active_subscription: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
