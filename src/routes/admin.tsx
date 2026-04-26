@@ -275,6 +275,21 @@ function AdminPage() {
     }
   };
 
+  const resetDevice = async () => {
+    if (!editing) return;
+    if (!confirm(`Réinitialiser l'appareil enregistré pour ${editing.email ?? editing.user_id} ? L'utilisateur pourra se connecter immédiatement depuis un nouvel appareil.`))
+      return;
+    setDialogBusy(true);
+    try {
+      await resetDeviceFn({ data: { userId: editing.user_id } });
+      toast.success("Appareil réinitialisé. L'utilisateur peut maintenant se connecter ailleurs.");
+    } catch (e) {
+      toast.error(await errMsg(e, "Échec de la réinitialisation"));
+    } finally {
+      setDialogBusy(false);
+    }
+  };
+
   if (loading || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center">
