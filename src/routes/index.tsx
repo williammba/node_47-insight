@@ -249,6 +249,19 @@ function Index() {
               )}
             </Button>
 
+            <Button
+              onClick={() => {
+                setErrorBanner(null);
+                setResult(DEMO_SCAN_OUTPUT);
+                toast.success("Demo scan loaded — preview only, no quota used");
+              }}
+              variant="outline"
+              className="mt-3 h-10 w-full gap-2 font-mono text-xs uppercase tracking-[0.2em]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Load Demo Scan (preview UI)
+            </Button>
+
             {scanning && (
               <div className="mt-4 overflow-hidden rounded-md border border-primary/30">
                 <div className="h-1 bg-primary/20">
