@@ -38,6 +38,34 @@ const fr: Dict = {
   "nav.noActiveSub": "Aucun abonnement actif",
   "nav.refreshFailed": "Échec de l'actualisation",
 
+  // Device lock
+  "device.adminTitle": "Mode administrateur",
+  "device.adminBody": "Votre compte admin n'est soumis à aucune restriction d'appareil. Connexions multiples autorisées.",
+  "device.lockedTitle": "Compte verrouillé sur un autre appareil",
+  "device.lockedBody": "Vous pourrez vous reconnecter depuis cet appareil dans",
+  "device.okTitle": "Appareil autorisé",
+  "device.okBoundBody": "Cet appareil est l'appareil principal de votre compte. Aucune restriction active.",
+  "device.okFreeBody": "Aucun appareil enregistré pour le moment. Le prochain appareil utilisé sera verrouillé pour 48h.",
+  "device.lastSeen": "Dernière activité",
+  "device.statusTitle": "Statut de mon appareil",
+  "device.refresh": "Actualiser le statut",
+
+  // Admin device section
+  "admin.deviceSection": "Appareil de l'utilisateur",
+  "admin.deviceLoading": "Vérification du statut…",
+  "admin.deviceNone": "Aucun appareil enregistré — l'utilisateur peut se connecter librement.",
+  "admin.deviceFree": "Délai de 48h écoulé — l'utilisateur peut déjà changer d'appareil sans réinitialisation.",
+  "admin.deviceLocked": "Verrouillé sur un appareil. Changement possible naturellement dans",
+  "admin.deviceTargetAdmin": "Cet utilisateur est administrateur — aucune restriction d'appareil ne s'applique.",
+  "admin.deviceLastSeen": "Dernière activité",
+  "admin.deviceUA": "Agent",
+  "admin.deviceResetBtn": "Réinitialiser l'appareil",
+  "admin.deviceResetConfirm": "Réinitialiser l'appareil enregistré ?",
+  "admin.deviceResetHelp": "Après réinitialisation, l'utilisateur pourra se connecter immédiatement depuis n'importe quel appareil. Le prochain appareil utilisé deviendra le nouvel appareil verrouillé.",
+  "admin.deviceResetDone": "Appareil réinitialisé. L'utilisateur peut maintenant se connecter librement depuis un nouvel appareil.",
+  "admin.deviceCheckFailed": "Impossible de vérifier le statut",
+  "admin.deviceRefresh": "Rafraîchir",
+
   // About
   "about.eyebrow": "À PROPOS DE NODE_47",
   "about.title1": "Un desk de scan,",
@@ -304,6 +332,34 @@ const en: Dict = {
   "nav.adminConfirmed": "Admin access confirmed",
   "nav.noActiveSub": "No active subscription",
   "nav.refreshFailed": "Refresh failed",
+
+  // Device lock
+  "device.adminTitle": "Administrator mode",
+  "device.adminBody": "Your admin account is not subject to any device restriction. Multiple concurrent logins allowed.",
+  "device.lockedTitle": "Account locked to another device",
+  "device.lockedBody": "You will be able to sign in from this device in",
+  "device.okTitle": "Device authorized",
+  "device.okBoundBody": "This is the primary device for your account. No restriction active.",
+  "device.okFreeBody": "No device registered yet. The next device used will be locked in for 48h.",
+  "device.lastSeen": "Last seen",
+  "device.statusTitle": "My device status",
+  "device.refresh": "Refresh status",
+
+  // Admin device section
+  "admin.deviceSection": "User device",
+  "admin.deviceLoading": "Checking status…",
+  "admin.deviceNone": "No device registered — the user can sign in freely.",
+  "admin.deviceFree": "48h elapsed — the user can already switch device without a reset.",
+  "admin.deviceLocked": "Locked on a device. Natural switch possible in",
+  "admin.deviceTargetAdmin": "This user is an administrator — no device restriction applies.",
+  "admin.deviceLastSeen": "Last seen",
+  "admin.deviceUA": "User agent",
+  "admin.deviceResetBtn": "Reset device",
+  "admin.deviceResetConfirm": "Reset the registered device?",
+  "admin.deviceResetHelp": "After reset, the user can sign in immediately from any device. The next device used will become the new locked device.",
+  "admin.deviceResetDone": "Device reset. The user can now sign in freely from a new device.",
+  "admin.deviceCheckFailed": "Unable to check status",
+  "admin.deviceRefresh": "Refresh",
 
   // About
   "about.eyebrow": "ABOUT NODE_47",
