@@ -49,13 +49,13 @@ export const runScan = createServerFn({ method: "POST" })
       };
     }
 
-    // 3) Check Anthropic API key
+    // 3) Check engine credentials
     const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
     if (!ANTHROPIC_API_KEY) {
       return {
         ok: false as const,
         code: "missing_key",
-        message: "ANTHROPIC_API_KEY is not configured. Please contact the administrator.",
+        message: "Engine is not configured. Please contact the administrator.",
       };
     }
 
@@ -110,7 +110,7 @@ Output the MATCH CARDS for the kept selections, then the 🏆 TOP PICKS block. B
         return {
           ok: false as const,
           code: "ai_error",
-          message: `AI request failed (${resp.status}). ${errText.slice(0, 300)}`,
+          message: `Engine request failed (${resp.status}). Please try again shortly.`,
         };
       }
 
