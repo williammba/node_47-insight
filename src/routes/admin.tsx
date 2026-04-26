@@ -105,6 +105,8 @@ function AdminPage() {
   const [scanCount, setScanCount] = useState("0");
   const [grantDays, setGrantDays] = useState("7");
   const [dialogBusy, setDialogBusy] = useState(false);
+  const [deviceStatus, setDeviceStatus] = useState<AdminDeviceStatus | null>(null);
+  const [deviceLoading, setDeviceLoading] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/auth" });
