@@ -183,12 +183,12 @@ function SubscribePage() {
   return (
     <div className="min-h-screen">
       <NavBar />
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
+      <main className="mx-auto max-w-5xl px-3 py-6 sm:px-4 sm:py-12">
         <div className="mb-8 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-banker/40 bg-banker/5 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.3em] text-banker">
             <Crown className="h-3 w-3" /> {t("sub.badge")}
           </div>
-          <h1 className="mt-3 font-mono text-3xl font-bold sm:text-4xl">{t("sub.title")}</h1>
+          <h1 className="mt-3 break-words font-mono text-2xl font-bold sm:text-3xl md:text-4xl">{t("sub.title")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {t("sub.subtitle")}
           </p>
