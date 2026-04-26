@@ -31,7 +31,7 @@ export const PLANS: Plan[] = [
     fcfa: "≈ 2 500 FCFA",
     duration_label: "3 jours",
     badge: "Économie 17%",
-    perks: ["2 scans / jour", "Couvre tout le weekend", "Support prioritaire"],
+    perks: ["2 scans / jour", "Couvre tout le weekend"],
   },
   {
     id: "7d",
@@ -42,7 +42,7 @@ export const PLANS: Plan[] = [
     duration_label: "7 jours",
     badge: "Le plus populaire",
     popular: true,
-    perks: ["2 scans / jour", "Une semaine complète", "Top picks quotidiens", "Méthodologie complète"],
+    perks: ["2 scans / jour", "Une semaine complète"],
   },
   {
     id: "1m",
@@ -53,6 +53,6 @@ export const PLANS: Plan[] = [
     duration_label: "1 mois",
     badge: "Meilleur tarif",
     highlight: true,
-    perks: ["2 scans / jour", "30 jours d'analyses", "Top picks quotidiens", "Support prioritaire"],
+    perks: ["2 scans / jour", "30 jours d'analyses"],
   },
 ];
