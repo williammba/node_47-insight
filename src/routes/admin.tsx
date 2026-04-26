@@ -206,7 +206,28 @@ function AdminPage() {
     setEditing(u);
     setScanCount(String(u.scans_today));
     setGrantDays("7");
+    setDeviceStatus(null);
   };
+
+  const loadDeviceStatus = async (uid: string) => {
+    setDeviceLoading(true);
+    try {
+      const res = await getDeviceStatusFn({ data: { userId: uid } });
+      setDeviceStatus(res);
+    } catch (e) {
+      toast.error(await errMsg(e, t("admin.deviceCheckFailed")));
+      setDeviceStatus(null);
+    } finally {
+      setDeviceLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (editing?.user_id) {
+      loadDeviceStatus(editing.user_id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing?.user_id]);
 
   const saveScanCount = async () => {
     if (!editing) return;
