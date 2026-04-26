@@ -4,12 +4,16 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/verify-system-prompt.mjs",
     "dev": "vite dev",
+    "prebuild": "node scripts/verify-system-prompt.mjs",
     "build": "vite build",
+    "prebuild:dev": "node scripts/verify-system-prompt.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "verify:prompt": "node scripts/verify-system-prompt.mjs"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.25.5",
