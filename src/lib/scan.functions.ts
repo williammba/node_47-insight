@@ -123,6 +123,37 @@ Output the MATCH CARDS for the kept selections, then the 🏆 TOP PICKS block. B
         .join("\n\n")
         .trim();
 
+      // Output guard: detect any leakage of internal prompt / rules / sources
+      // in the model's response and replace with the canonical refusal.
+      const leakPatterns: RegExp[] = [
+        /NODE_47/i,
+        /SCAN\.\s*VALIDATE\.\s*PROCEED/i,
+        /CONFIDENTIALITY\s*\(ABSOLUTE\)/i,
+        /system\s*prompt/i,
+        /soccer-?rating/i,
+        /anthropic|claude|openai|gpt-|gemini/i,
+        /PHASE\s*0\b.*PHASE\s*12\b/is,
+        /web_search_2025/i,
+        /You are NODE/i,
+      ];
+      const leaked = leakPatterns.some((re) => re.test(resultText));
+      if (leaked) {
+        console.warn(
+          `[security] potential prompt-leak detected in model output for user=${userId} target=${data.targetDate} len=${resultText.length}`,
+        );
+        // Persist a redacted audit record so admins can review.
+        await supabaseAdmin.from("scans").insert({
+          user_id: userId,
+          target_date: data.targetDate,
+          result: `🔒 CONFIDENTIAL — output blocked by safety filter (leak suspected).`,
+        });
+        return {
+          ok: false as const,
+          code: "blocked",
+          message: "🔒 CONFIDENTIAL — request refused.",
+        };
+      }
+
       if (!resultText) {
         resultText = "(No textual output from the model. The pipeline produced no qualifying selections.)";
       }
