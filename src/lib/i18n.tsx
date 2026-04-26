@@ -18,6 +18,7 @@ const fr: Dict = {
   // NavBar
   "nav.active": "ACTIF",
   "nav.plans": "Forfaits",
+  "nav.about": "À propos",
   "nav.plansShort": "Plans",
   "nav.scan": "Scan",
   "nav.history": "Historique",
@@ -46,7 +47,7 @@ const fr: Dict = {
   "footer.signin": "Connexion",
   "footer.signup": "Créer un compte",
   "footer.rights": "Tous droits réservés.",
-  "footer.disclaimer": "Outil d'analyse — pas un conseil de paris. Jeu réservé aux 18+.",
+  "footer.disclaimer": "Outil d'analyse — pas un conseil financier, pas une instruction. Jeu réservé aux 18+.",
 
   // Landing
   "landing.metaTitle": "NODE_47 — Le marché chuchote. Nous écoutons.",
@@ -240,6 +241,7 @@ const en: Dict = {
   // NavBar
   "nav.active": "ACTIVE",
   "nav.plans": "Plans",
+  "nav.about": "About",
   "nav.plansShort": "Plans",
   "nav.scan": "Scan",
   "nav.history": "History",
@@ -268,7 +270,7 @@ const en: Dict = {
   "footer.signin": "Sign in",
   "footer.signup": "Create account",
   "footer.rights": "All rights reserved.",
-  "footer.disclaimer": "Analysis tool — not betting advice. Gambling restricted to 18+.",
+  "footer.disclaimer": "Analysis tool — not financial advice, not an instruction. Gambling restricted to 18+.",
 
   // Landing
   "landing.metaTitle": "NODE_47 — The market whispers. We listen.",
