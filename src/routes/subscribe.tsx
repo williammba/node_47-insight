@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { useT } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { NavBar, Footer } from "@/components/NavBar";
 import { Card, CardContent } from "@/components/ui/card";
@@ -28,6 +29,7 @@ interface PaymentRequest {
 }
 
 function SubscribePage() {
+  const t = useT();
   const { user, loading, hasActiveSubscription, subscriptionExpiresAt, refresh } = useAuth();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<Plan | null>(null);
