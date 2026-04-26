@@ -481,13 +481,13 @@ function AdminPage() {
           <TabsContent value="payments" className="space-y-6">
             <div>
               <h2 className="mb-3 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                Pending requests ({pending.length})
+                {t("admin.pending")} ({pending.length})
               </h2>
               <div className="space-y-3">
                 {pending.length === 0 && (
                   <Card className="border-dashed border-border bg-transparent">
                     <CardContent className="p-6 text-center font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                      Queue clear
+                      {t("admin.queueClear")}
                     </CardContent>
                   </Card>
                 )}
@@ -517,7 +517,7 @@ function AdminPage() {
                         <code className="break-all font-mono text-xs">{r.tx_hash}</code>
                       </div>
                       <Input
-                        placeholder="Optional note for the user…"
+                        placeholder={t("admin.optionalNote")}
                         value={notes[r.id] ?? ""}
                         onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })}
                       />
@@ -528,7 +528,7 @@ function AdminPage() {
                           className="flex-1 bg-bet text-bet-foreground hover:bg-bet/90"
                         >
                           <CheckCircle2 className="mr-2 h-4 w-4" />
-                          Approve · grant {r.duration_days}d
+                          {t("admin.approve")} {r.duration_days}d
                         </Button>
                         <Button
                           onClick={() => decide(r, "rejected")}
@@ -537,7 +537,7 @@ function AdminPage() {
                           className="border-nobet text-nobet hover:bg-nobet/10"
                         >
                           <XCircle className="mr-2 h-4 w-4" />
-                          Reject
+                          {t("admin.reject")}
                         </Button>
                       </div>
                     </CardContent>
@@ -548,7 +548,7 @@ function AdminPage() {
 
             <div>
               <h2 className="mb-3 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                Recent decisions
+                {t("admin.recentDecisions")}
               </h2>
               <div className="space-y-2">
                 {others.map((r) => (
