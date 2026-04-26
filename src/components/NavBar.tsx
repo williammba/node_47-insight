@@ -1,16 +1,58 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { LogoMark } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
-import { LogOut, Crown, History as HistoryIcon, Wallet, ShieldCheck } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  LogOut,
+  Crown,
+  History as HistoryIcon,
+  Wallet,
+  ShieldCheck,
+  RefreshCw,
+  UserCircle2,
+} from "lucide-react";
+import { toast } from "sonner";
 
 export function NavBar() {
-  const { user, isAdmin, hasActiveSubscription, signOut } = useAuth();
+  const { user, isAdmin, hasActiveSubscription, subscriptionExpiresAt, signOut, refresh } =
+    useAuth();
   const navigate = useNavigate();
+  const [refreshing, setRefreshing] = useState(false);
 
   const handleSignOut = async () => {
     await signOut();
     navigate({ to: "/auth" });
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refresh();
+      toast.success("Access re-synced", {
+        description: hasActiveSubscription
+          ? `Subscription active${
+              subscriptionExpiresAt
+                ? ` until ${new Date(subscriptionExpiresAt).toLocaleDateString()}`
+                : ""
+            }${isAdmin ? " · admin" : ""}`
+          : isAdmin
+            ? "Admin access confirmed"
+            : "No active subscription",
+      });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Refresh failed");
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   return (
@@ -52,12 +94,6 @@ export function NavBar() {
                 </Button>
               </Link>
 
-              <Link to="/subscribe">
-                <Button size="sm" variant="ghost">
-                  <Wallet className="h-4 w-4" />
-                </Button>
-              </Link>
-
               {isAdmin && (
                 <Link to="/admin">
                   <Button size="sm" variant="ghost">
@@ -67,9 +103,72 @@ export function NavBar() {
                 </Link>
               )}
 
-              <Button size="sm" variant="ghost" onClick={handleSignOut}>
-                <LogOut className="h-4 w-4" />
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm" variant="ghost" className="gap-1.5">
+                    <UserCircle2 className="h-4 w-4" />
+                    <span className="hidden max-w-[140px] truncate sm:inline">{user.email}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-64">
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="truncate text-sm font-medium">{user.email}</div>
+                    <div className="mt-1 flex flex-wrap gap-1.5">
+                      {isAdmin && (
+                        <span className="rounded border border-banker/40 bg-banker/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-banker">
+                          admin
+                        </span>
+                      )}
+                      <span
+                        className={`rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider ${
+                          hasActiveSubscription
+                            ? "border-bet/40 bg-bet/10 text-bet"
+                            : "border-border bg-secondary/40 text-muted-foreground"
+                        }`}
+                      >
+                        {hasActiveSubscription ? "active" : "no sub"}
+                      </span>
+                    </div>
+                    {hasActiveSubscription && subscriptionExpiresAt && (
+                      <div className="mt-1 text-[11px] text-muted-foreground">
+                        Until {new Date(subscriptionExpiresAt).toLocaleDateString()}
+                      </div>
+                    )}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={handleRefresh} disabled={refreshing}>
+                    <RefreshCw
+                      className={`mr-2 h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
+                    />
+                    Refresh my access
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/subscribe">
+                      <Wallet className="mr-2 h-4 w-4" />
+                      Subscription
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/history">
+                      <HistoryIcon className="mr-2 h-4 w-4" />
+                      Scan history
+                    </Link>
+                  </DropdownMenuItem>
+                  {isAdmin && (
+                    <DropdownMenuItem asChild>
+                      <Link to="/admin">
+                        <ShieldCheck className="mr-2 h-4 w-4" />
+                        Admin desk
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={handleSignOut} className="text-nobet focus:text-nobet">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </>
           )}
           {!user && (
