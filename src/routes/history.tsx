@@ -51,8 +51,8 @@ function HistoryPage() {
   return (
     <div className="min-h-screen">
       <NavBar />
-      <main className="mx-auto max-w-4xl px-4 py-8">
-        <h1 className="mb-6 font-mono text-2xl font-bold">
+      <main className="mx-auto max-w-4xl px-3 py-6 sm:px-4 sm:py-8">
+        <h1 className="mb-6 font-mono text-xl font-bold sm:text-2xl">
           &gt; <span className="text-primary">{t("hist.title")}</span>
         </h1>
         {scans.length === 0 && (
