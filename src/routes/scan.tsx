@@ -167,6 +167,10 @@ function ScanConsole() {
           </p>
         </section>
 
+        <div className="mb-6">
+          <DeviceLockBanner />
+        </div>
+
         {!hasActiveSubscription && (
           <Card className="mb-6 border-banker/40 bg-banker/5">
             <CardContent className="flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
