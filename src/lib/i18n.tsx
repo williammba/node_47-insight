@@ -348,6 +348,10 @@ const en: Dict = {
   "device.lastSeen": "Last seen",
   "device.statusTitle": "My device status",
   "device.refresh": "Refresh status",
+  "device.fingerprint": "Device fingerprint",
+  "device.canSwitchNow": "You can switch device right now.",
+  "device.switchIn": "Device switch available in",
+  "device.noDeviceFingerprint": "No device registered. This device will be locked for 48h on next sign-in.",
 
   // Admin device section
   "admin.deviceSection": "User device",
