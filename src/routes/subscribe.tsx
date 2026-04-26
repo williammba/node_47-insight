@@ -201,44 +201,193 @@ function SubscribePage() {
           </div>
         )}
 
+        {/* Browsing-mode banner (visible to guests) */}
+        {!user && (
+          <div className="mx-auto mb-6 max-w-2xl rounded-md border border-border bg-secondary/30 px-4 py-3 text-center text-xs text-muted-foreground">
+            <div className="inline-flex items-center gap-2 font-mono uppercase tracking-[0.2em]">
+              <Eye className="h-3.5 w-3.5" /> {t("sub.viewMode")}
+            </div>
+          </div>
+        )}
+
         {/* Plans */}
-        <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {PLANS.map((p) => {
-            const isSel = selected?.id === p.id;
-            return (
-              <button
-                key={p.id}
-                onClick={() => {
-                  if (!user) {
-                    toast.info(t("sub.loginRequired"));
-                    navigate({ to: "/auth" });
-                    return;
-                  }
-                  setSelected(p);
-                }}
-                className={`relative rounded-lg border p-5 text-left transition ${
-                  isSel
-                    ? "border-primary bg-primary/10 shadow-glow"
-                    : p.highlight
-                      ? "border-banker/50 bg-banker/5 hover:border-banker"
-                      : "border-border bg-card hover:border-primary/40"
-                }`}
-              >
-                {p.highlight && (
-                  <span className="absolute -top-2 right-3 rounded-full bg-banker px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-banker-foreground">
-                    POPULAR
-                  </span>
-                )}
-                <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">{p.label}</div>
-                <div className="mt-2 font-mono text-3xl font-bold">
-                  {p.amount_usdt}
-                  <span className="ml-1 text-sm text-muted-foreground">USDT</span>
+        <TooltipProvider delayDuration={200}>
+          <div className="mb-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {PLANS.map((p) => {
+              const isSel = selected?.id === p.id;
+              const isCurrent = !!user && hasActiveSubscription && subscriptionPlan === p.label;
+              const tooltipText = t(TOOLTIP_KEY[p.id] ?? "");
+              return (
+                <div
+                  key={p.id}
+                  className={`relative flex flex-col rounded-lg border p-5 text-left transition ${
+                    isSel
+                      ? "border-primary bg-primary/10 shadow-glow"
+                      : isCurrent
+                        ? "border-bet/50 bg-bet/5"
+                        : p.highlight
+                          ? "border-banker/50 bg-banker/5"
+                          : "border-border bg-card"
+                  }`}
+                >
+                  {p.highlight && !isCurrent && (
+                    <span className="absolute -top-2 right-3 rounded-full bg-banker px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-banker-foreground">
+                      POPULAR
+                    </span>
+                  )}
+                  {isCurrent && (
+                    <span className="absolute -top-2 right-3 inline-flex items-center gap-1 rounded-full bg-bet px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-bet-foreground">
+                      <CheckCircle2 className="h-2.5 w-2.5" /> {t("sub.currentPlan")}
+                    </span>
+                  )}
+
+                  <div className="flex items-center gap-1.5">
+                    <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                      {p.label}
+                    </div>
+                    {tooltipText && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label={tooltipText}
+                            className="text-muted-foreground/60 hover:text-foreground"
+                          >
+                            <Info className="h-3.5 w-3.5" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" className="max-w-[220px] text-center">
+                          {tooltipText}
+                        </TooltipContent>
+                      </Tooltip>
+                    )}
+                  </div>
+
+                  <div className="mt-2 font-mono text-3xl font-bold">
+                    {p.amount_usdt}
+                    <span className="ml-1 text-sm text-muted-foreground">USDT</span>
+                  </div>
+                  <div className="mt-1 text-xs text-muted-foreground">
+                    {p.duration_days}
+                    {t("sub.dayAccess")}
+                  </div>
+                  <div className="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                    {(p.amount_usdt / p.duration_days).toFixed(2)} USDT {t("sub.pricePerDay")}
+                  </div>
+
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={isCurrent}
+                    onClick={() => {
+                      if (isCurrent) return;
+                      if (!user) {
+                        try {
+                          window.sessionStorage.setItem(PENDING_PLAN_KEY, p.id);
+                        } catch {}
+                        toast.info(t("sub.loginRequired"));
+                        navigate({ to: "/auth" });
+                        return;
+                      }
+                      setSelected(p);
+                    }}
+                    className={`mt-4 w-full font-mono text-xs uppercase tracking-wider ${
+                      isCurrent ? "" : "gradient-signal text-primary-foreground"
+                    }`}
+                    variant={isCurrent ? "outline" : "default"}
+                  >
+                    {isCurrent ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> {t("sub.currentPlan")}
+                      </span>
+                    ) : !user ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Lock className="h-3.5 w-3.5" /> {t("sub.subscribeCta")}
+                      </span>
+                    ) : (
+                      t("sub.subscribeCta")
+                    )}
+                  </Button>
                 </div>
-                <div className="mt-1 text-xs text-muted-foreground">{p.duration_days}{t("sub.dayAccess")}</div>
-              </button>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </TooltipProvider>
+
+        {/* Comparison table — fully visible without sign-in */}
+        <section className="mb-10">
+          <h2 className="mb-3 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
+            {t("sub.compareTitle")}
+          </h2>
+          <div className="overflow-x-auto rounded-lg border border-border bg-card/60">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-secondary/40">
+                <tr className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <th className="px-3 py-2.5">{t("sub.compareCol.feature")}</th>
+                  {PLANS.map((p) => (
+                    <th key={p.id} className="px-3 py-2.5 text-center">
+                      {p.label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                <tr>
+                  <td className="px-3 py-2.5 text-muted-foreground">{t("sub.compareCol.duration")}</td>
+                  {PLANS.map((p) => (
+                    <td key={p.id} className="px-3 py-2.5 text-center font-mono">
+                      {p.duration_days}
+                      {t("sub.dayAccess")}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5 text-muted-foreground">{t("sub.compareCol.price")}</td>
+                  {PLANS.map((p) => (
+                    <td key={p.id} className="px-3 py-2.5 text-center font-mono">
+                      <span className="font-bold">{p.amount_usdt}</span>
+                      <span className="ml-1 text-xs text-muted-foreground">USDT</span>
+                      <div className="text-[10px] text-muted-foreground">{p.fcfa}</div>
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5 text-muted-foreground">{t("sub.compareCol.scans")}</td>
+                  {PLANS.map((p) => (
+                    <td key={p.id} className="px-3 py-2.5 text-center font-mono">
+                      2
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5 text-muted-foreground">{t("sub.compareCol.savings")}</td>
+                  {PLANS.map((p) => {
+                    const k = SAVINGS_KEY[p.id] ?? "sub.savings.none";
+                    const isNone = k === "sub.savings.none";
+                    return (
+                      <td
+                        key={p.id}
+                        className={`px-3 py-2.5 text-center font-mono ${
+                          isNone ? "text-muted-foreground" : "text-bet font-bold"
+                        }`}
+                      >
+                        {t(k)}
+                      </td>
+                    );
+                  })}
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5 text-muted-foreground">{t("sub.compareCol.bestFor")}</td>
+                  {PLANS.map((p) => (
+                    <td key={p.id} className="px-3 py-2.5 text-center text-xs text-muted-foreground">
+                      {t(BEST_FOR_KEY[p.id] ?? "")}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
 
         {/* Payment instructions */}
         {selected && (
