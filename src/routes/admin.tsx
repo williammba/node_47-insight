@@ -40,6 +40,8 @@ import {
   setAdminRole,
   type AdminUserRow,
 } from "@/lib/admin.functions";
+import { adminResetUserDevice } from "@/lib/device.functions";
+import { Smartphone } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -81,6 +83,7 @@ function AdminPage() {
   const grantSubFn = useServerFn(grantSubscription);
   const revokeSubFn = useServerFn(revokeSubscription);
   const setAdminFn = useServerFn(setAdminRole);
+  const resetDeviceFn = useServerFn(adminResetUserDevice);
 
   // Payments
   const [requests, setRequests] = useState<PR[]>([]);
@@ -269,6 +272,21 @@ function AdminPage() {
       if (target.user_id === user?.id) await refresh();
     } catch (e) {
       toast.error(await errMsg(e, "Failed"));
+    }
+  };
+
+  const resetDevice = async () => {
+    if (!editing) return;
+    if (!confirm(`Réinitialiser l'appareil enregistré pour ${editing.email ?? editing.user_id} ? L'utilisateur pourra se connecter immédiatement depuis un nouvel appareil.`))
+      return;
+    setDialogBusy(true);
+    try {
+      await resetDeviceFn({ data: { userId: editing.user_id } });
+      toast.success("Appareil réinitialisé. L'utilisateur peut maintenant se connecter ailleurs.");
+    } catch (e) {
+      toast.error(await errMsg(e, "Échec de la réinitialisation"));
+    } finally {
+      setDialogBusy(false);
     }
   };
 
@@ -714,6 +732,30 @@ function AdminPage() {
                     {t("admin.cantChangeSelf")}
                   </p>
                 )}
+              </section>
+
+              <section className="space-y-2">
+                <Label className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                  Appareil
+                </Label>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-muted-foreground">
+                    Réinitialiser le verrou d'appareil (48h) pour cet utilisateur
+                  </span>
+                  <Button
+                    onClick={resetDevice}
+                    disabled={dialogBusy}
+                    variant="outline"
+                    size="sm"
+                    className="ml-auto border-banker/40 text-banker hover:bg-banker/10"
+                  >
+                    <Smartphone className="mr-1.5 h-3.5 w-3.5" />
+                    Réinitialiser appareil
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  Permet à l'utilisateur de se connecter immédiatement depuis un nouvel appareil sans attendre 48h.
+                </p>
               </section>
             </div>
           )}
