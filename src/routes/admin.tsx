@@ -59,6 +59,9 @@ async function errMsg(e: unknown, fallback: string): Promise<string> {
     } catch {
       return `${e.status} ${e.statusText || fallback}`;
     }
+  }
+  if (e instanceof Error) return e.message;
+  return fallback;
 }
 
 function formatWaitHours(hours: number): string {
@@ -71,8 +74,6 @@ function formatWaitHours(hours: number): string {
   const m = Math.round((hours - h) * 60);
   if (m === 0) return `${h}h`;
   return `${h}h ${m}min`;
-  if (e instanceof Error) return e.message;
-  return fallback;
 }
 
 interface PR {
