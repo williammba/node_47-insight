@@ -74,23 +74,16 @@ export const getMyDeviceStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => StatusInput.parse(input ?? {}))
   .handler(async ({ data, context }): Promise<DeviceStatus> => {
-    const { data: rpc, error } = await supabaseAdmin.rpc("get_device_status", {
-      _device_id: data.deviceId ?? null,
-      _device_token: data.deviceToken ?? null,
+    const { supabase } = context;
+    const { data: rpc, error } = await supabase.rpc("get_device_status", {
+      _device_id: data.deviceId ?? undefined,
+      _device_token: data.deviceToken ?? undefined,
     });
     if (error) {
       console.error("[device] get_device_status failed", error);
       throw new Error(error.message);
     }
-    // RPC runs SECURITY DEFINER but reads auth.uid(); we re-issue via RLS-bound call below
-    // Note: supabaseAdmin bypasses auth.uid(), so we instead use the user-scoped client.
-    const { supabase } = context;
-    const { data: rpc2, error: err2 } = await supabase.rpc("get_device_status", {
-      _device_id: data.deviceId ?? null,
-      _device_token: data.deviceToken ?? null,
-    });
-    if (err2) throw new Error(err2.message);
-    const r = (rpc2 ?? rpc) as Record<string, unknown>;
+    const r = (rpc ?? {}) as Record<string, unknown>;
     return {
       admin: Boolean(r.admin),
       locked: Boolean(r.locked),
