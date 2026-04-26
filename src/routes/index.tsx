@@ -115,14 +115,14 @@ function LandingPage() {
                 OPEN THE DESK →
               </Button>
             </Link>
-            <Link to="/subscribe" className="block">
+            <a href="#pricing" className="block">
               <Button
                 variant="outline"
                 className="h-14 w-full rounded-md border-primary/60 bg-transparent font-mono text-sm font-bold uppercase tracking-[0.25em] text-primary hover:bg-primary/10"
               >
                 VIEW PLANS
               </Button>
-            </Link>
+            </a>
           </div>
 
           <p className="mt-6 text-center font-mono text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
