@@ -184,6 +184,32 @@ function SubscribePage() {
         {selected && (
           <Card className="mb-8 border-primary/30 bg-card/80 shadow-card">
             <CardContent className="space-y-5 p-6">
+              {/* Countdown */}
+              <div
+                className={`flex items-center justify-between gap-3 rounded-md border px-4 py-3 ${
+                  expired
+                    ? "border-nobet/40 bg-nobet/10"
+                    : secondsLeft <= 60
+                      ? "border-nobet/40 bg-nobet/5"
+                      : "border-banker/40 bg-banker/5"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Clock className={`h-4 w-4 ${expired ? "text-nobet" : "text-banker"}`} />
+                  <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                    {expired ? "Délai expiré" : "Temps restant pour finaliser le paiement"}
+                  </span>
+                </div>
+                <span
+                  className={`font-mono text-lg font-bold tabular-nums ${
+                    expired ? "text-nobet" : secondsLeft <= 60 ? "text-nobet" : "text-banker"
+                  }`}
+                  aria-live="polite"
+                >
+                  {mm}:{ss}
+                </span>
+              </div>
+
               <div>
                 <div className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">Step 1</div>
                 <p className="mt-1 text-sm">
