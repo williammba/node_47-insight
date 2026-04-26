@@ -876,8 +876,9 @@ function AdminPage() {
               </section>
             </div>
           )}
+          </div>
 
-          <DialogFooter>
+          <DialogFooter className="border-t border-border bg-background/95 px-6 py-3">
             <Button variant="ghost" onClick={() => setEditing(null)}>
               {t("common.close")}
             </Button>
