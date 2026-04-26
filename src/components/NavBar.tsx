@@ -234,7 +234,7 @@ export function Footer() {
             <div className="font-mono text-xs uppercase tracking-[0.25em] text-primary">{t("footer.product")}</div>
             <ul className="mt-4 space-y-3 text-sm">
               <li><Link to="/subscribe" className="text-muted-foreground hover:text-foreground">{t("nav.plans")}</Link></li>
-              <li><Link to="/" hash="methodologie" className="text-muted-foreground hover:text-foreground">{t("footer.methodology")}</Link></li>
+              <li><Link to="/about" className="text-muted-foreground hover:text-foreground">{t("nav.about")}</Link></li>
               <li><Link to="/" hash="faq" className="text-muted-foreground hover:text-foreground">{t("footer.faq")}</Link></li>
             </ul>
           </div>

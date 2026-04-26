@@ -232,23 +232,6 @@ function LandingPage() {
         </div>
       </section>
 
-      <section id="methodologie" className="border-b border-border">
-        <div className="mx-auto max-w-3xl px-5 py-16 text-center sm:py-20">
-          <p className="font-mono text-sm tracking-[0.25em] text-primary">{t("landing.method")}</p>
-          <h2 className="mt-5 font-serif text-4xl font-semibold leading-tight sm:text-5xl">
-            {t("landing.methodTitle1")} <span className="italic text-primary">{t("landing.methodTitle2")}</span>
-          </h2>
-          <p className="mt-6 font-serif text-lg leading-relaxed text-muted-foreground">
-            {t("landing.methodBody")}
-          </p>
-          <Link to="/auth" className="mt-10 inline-block">
-            <Button className="h-12 rounded-md bg-primary px-8 font-mono text-sm font-bold uppercase tracking-[0.25em] text-primary-foreground hover:bg-primary/90">
-              {t("landing.openDesk")}
-            </Button>
-          </Link>
-        </div>
-      </section>
-
       <Footer />
     </div>
   );
