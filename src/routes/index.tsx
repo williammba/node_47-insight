@@ -191,15 +191,15 @@ function LandingPage() {
       </section>
 
       <section id="faq" className="border-b border-border">
-        <div className="mx-auto max-w-3xl px-5 py-16 sm:py-20">
+        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-5 sm:py-20">
           <div className="text-center">
-            <p className="font-mono text-sm tracking-[0.25em] text-primary">{t("landing.notes")}</p>
-            <h2 className="mt-5 font-serif text-5xl font-semibold leading-[1.05] sm:text-6xl">
+            <p className="font-mono text-xs tracking-[0.25em] text-primary sm:text-sm">{t("landing.notes")}</p>
+            <h2 className="mt-5 break-words font-serif text-3xl font-semibold leading-[1.1] sm:text-5xl lg:text-6xl">
               {t("landing.notesTitle")}
             </h2>
           </div>
 
-          <div className="mt-12">
+          <div className="mt-10 sm:mt-12">
             <div className="border-t border-border" />
             {FAQ.map((item, i) => {
               const open = openFaq === i;
@@ -207,9 +207,9 @@ function LandingPage() {
                 <div key={i} className="border-b border-border">
                   <button
                     onClick={() => setOpenFaq(open ? null : i)}
-                    className="flex w-full items-start justify-between gap-4 py-6 text-left transition hover:opacity-90"
+                    className="flex w-full items-start justify-between gap-3 py-5 text-left transition hover:opacity-90 sm:gap-4 sm:py-6"
                   >
-                    <h3 className="font-serif text-2xl font-medium leading-snug text-foreground sm:text-[28px]">
+                    <h3 className="break-words font-serif text-xl font-medium leading-snug text-foreground sm:text-2xl md:text-[28px]">
                       {item.q}
                     </h3>
                     <ChevronDown
