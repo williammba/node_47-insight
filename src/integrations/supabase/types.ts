@@ -220,6 +220,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_get_device_status: {
+        Args: { _target_user_id: string }
+        Returns: Json
+      }
       admin_reset_user_device: {
         Args: { _target_user_id: string }
         Returns: Json
@@ -238,6 +242,10 @@ export type Database = {
             }
             Returns: Json
           }
+      get_device_status: {
+        Args: { _device_id?: string; _device_token?: string }
+        Returns: Json
+      }
       has_active_subscription: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
