@@ -59,7 +59,7 @@ function SubscribePage() {
       const left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
       setSecondsLeft(left);
       if (left === 0) {
-        toast.error("Délai de paiement expiré. Veuillez sélectionner à nouveau un plan.");
+        toast.error(t("sub.expiredToast"));
         setSelected(null);
         setTxHash("");
       }
@@ -93,13 +93,13 @@ function SubscribePage() {
 
   const copy = () => {
     navigator.clipboard.writeText(USDT_WALLET);
-    toast.success("Wallet copied");
+    toast.success(t("common.copied"));
   };
 
   const submitTx = async () => {
     if (!user || !selected || !txHash.trim()) return;
     if (deadline && Date.now() > deadline) {
-      toast.error("Délai de paiement expiré. Veuillez sélectionner à nouveau un plan.");
+      toast.error(t("sub.expiredToast"));
       setSelected(null);
       setTxHash("");
       return;
@@ -115,13 +115,13 @@ function SubscribePage() {
         status: "pending",
       });
       if (error) throw error;
-      toast.success("Payment submitted. Awaiting validation.");
+      toast.success(t("sub.submitted"));
       setTxHash("");
       setSelected(null);
       await loadRequests();
       await refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Submission failed");
+      toast.error(e instanceof Error ? e.message : t("sub.submitFailed"));
     } finally {
       setSubmitting(false);
     }
