@@ -177,6 +177,7 @@ const fr: Dict = {
   "sub.rejected": "Rejeté",
   "sub.pending": "En attente",
   "sub.note": "Note :",
+  "sub.loginRequired": "Connectez-vous pour souscrire à un forfait.",
 
   // History
   "hist.title": "HISTORIQUE DES SCANS",
@@ -418,6 +419,7 @@ const en: Dict = {
   "sub.rejected": "Rejected",
   "sub.pending": "Pending",
   "sub.note": "Note:",
+  "sub.loginRequired": "Sign in to subscribe to a plan.",
 
   // History
   "hist.title": "SCAN HISTORY",

@@ -73,10 +73,6 @@ function SubscribePage() {
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const ss = String(secondsLeft % 60).padStart(2, "0");
 
-  useEffect(() => {
-    if (!loading && !user) navigate({ to: "/auth" });
-  }, [user, loading, navigate]);
-
   const loadRequests = async () => {
     if (!user) return;
     const { data } = await supabase
@@ -127,7 +123,7 @@ function SubscribePage() {
     }
   };
 
-  if (loading || !user) {
+  if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
@@ -149,7 +145,7 @@ function SubscribePage() {
           </p>
         </div>
 
-        {hasActiveSubscription && (
+        {user && hasActiveSubscription && (
           <div className="mx-auto mb-8 max-w-md rounded-md border border-primary/30 bg-primary/5 px-4 py-3 text-center font-mono text-xs">
             <span className="text-primary">{t("nav.active")}</span> · {t("sub.activeUntil")}{" "}
             <span className="text-foreground">{new Date(subscriptionExpiresAt!).toLocaleString()}</span>
@@ -163,7 +159,14 @@ function SubscribePage() {
             return (
               <button
                 key={p.id}
-                onClick={() => setSelected(p)}
+                onClick={() => {
+                  if (!user) {
+                    toast.info(t("sub.loginRequired"));
+                    navigate({ to: "/auth" });
+                    return;
+                  }
+                  setSelected(p);
+                }}
                 className={`relative rounded-lg border p-5 text-left transition ${
                   isSel
                     ? "border-primary bg-primary/10 shadow-glow"
