@@ -1,12 +1,9 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Trophy, Crown, Target, AlertTriangle, TrendingDown, TrendingUp, Activity, FileText } from "lucide-react";
+import { Trophy, Crown, Target, AlertTriangle, TrendingDown, TrendingUp, Activity } from "lucide-react";
 import { parseScan, decisionKind, trapKind, type MatchCard } from "@/lib/parseScan";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
 
 export function ScanCards({ text }: { text: string }) {
   const parsed = parseScan(text);
-  const [showRaw, setShowRaw] = useState(false);
 
   const noCards = parsed.cards.length === 0;
 
@@ -17,20 +14,9 @@ export function ScanCards({ text }: { text: string }) {
         <span className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
           &gt; Scan Output
         </span>
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[10px] text-muted-foreground">
-            {parsed.cards.length} match{parsed.cards.length === 1 ? "" : "es"} · {parsed.topPicks.length} top pick{parsed.topPicks.length === 1 ? "" : "s"}
-          </span>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="h-7 gap-1.5 px-2 font-mono text-[10px] uppercase tracking-wider"
-            onClick={() => setShowRaw((s) => !s)}
-          >
-            <FileText className="h-3 w-3" />
-            {showRaw ? "Hide raw" : "Raw"}
-          </Button>
-        </div>
+        <span className="font-mono text-[10px] text-muted-foreground">
+          {parsed.cards.length} match{parsed.cards.length === 1 ? "" : "es"} · {parsed.topPicks.length} top pick{parsed.topPicks.length === 1 ? "" : "s"}
+        </span>
       </div>
 
       {/* Top picks */}
