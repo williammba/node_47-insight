@@ -72,13 +72,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await claimDevice({ data: { deviceId, userAgent, deviceToken } });
       if (!res.ok) {
         if (res.status === "denied") {
-          const hours = Math.max(1, Math.ceil(res.waitHours));
-          toast.error(
-            `Ce compte est déjà actif sur un autre appareil. Changement possible dans ~${hours}h.`,
-            { duration: 8000 }
-          );
+          // Persist lock info so the dedicated screen can render its countdown.
+          try {
+            const unlockAt = Date.now() + Math.max(0, res.waitHours) * 3_600_000;
+            window.sessionStorage.setItem(
+              "node47.deviceLock",
+              JSON.stringify({ unlockAt, deviceId })
+            );
+          } catch {}
           clearDeviceToken();
           await supabase.auth.signOut();
+          // Redirect to the persistent lock screen (countdown + refresh + home).
+          if (typeof window !== "undefined" && window.location.pathname !== "/device-locked") {
+            window.location.replace("/device-locked");
+          }
           return false;
         }
         // Transient/server error: do NOT log the user out, do NOT show a misleading lock message.
