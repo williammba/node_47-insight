@@ -157,7 +157,7 @@ function ScanConsole() {
             <span className="pulse-dot" /> Market Scanning Desk
           </div>
           <h1 className="mt-4 font-mono text-4xl font-bold tracking-tight sm:text-5xl">
-            SCAN. <span className="text-primary">VALIDATE.</span> EXECUTE.
+            SCAN. <span className="text-primary">VALIDATE.</span> PROCEED.
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">
             Disciplined football market scanner. Structural signals, trap detection, and clean execution only.
