@@ -1,136 +1,64 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { useServerFn } from "@tanstack/react-start";
-import { runScan } from "@/lib/scan.functions";
-import { supabase } from "@/integrations/supabase/client";
 import { NavBar, Footer } from "@/components/NavBar";
-import { ScanCards } from "@/components/ScanCards";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Loader2, Radar, Crown, Lock, AlertCircle, Sparkles } from "lucide-react";
-import { toast } from "sonner";
-
-const DEMO_SCAN_OUTPUT = `🎯 MATCH CARD
-⚽ Match: Manchester City vs Brighton
-📊 Odds Rating: -18
-📈 Market: STABLE
-👕 Lineup: Expected ✅ — Live ✅ (Haaland confirmed)
-📉 Odds Movement: Dropping
-🧠 Bookmaker: FAIR
-⚠ Trap Level: LOW
-⭐ Score: 8.7/10
-💰 Stake: 2U
-✅ Decision: BET
-
-Short Reason: Strong negative odds rating, dropping odds confirm sharp money on home side, full strength lineup, no trap signals.
-
-🎯 MATCH CARD
-⚽ Match: Real Madrid vs Getafe
-📊 Odds Rating: -14
-📈 Market: NORMAL
-👕 Lineup: Expected ✅ — Live ⚠ (Vinicius rested)
-📉 Odds Movement: Stable
-🧠 Bookmaker: FAIR
-⚠ Trap Level: LOW
-⭐ Score: 7.8/10
-💰 Stake: 1.5U
-✅ Decision: BET
-
-Short Reason: Clear structural edge, Madrid's depth covers Vinicius absence, market behaving normally without warning signs.
-
-🎯 MATCH CARD
-⚽ Match: Bayer Leverkusen vs Werder Bremen
-📊 Odds Rating: -12
-📈 Market: NORMAL
-👕 Lineup: Expected ✅ — Live ✅
-📉 Odds Movement: Dropping
-🧠 Bookmaker: SHADED
-⚠ Trap Level: MEDIUM
-⭐ Score: 7.1/10
-💰 Stake: 1U
-✅ Decision: BET
-
-Short Reason: Solid odds rating with confirming market drop, but bookmaker pricing slightly shaded — moderate stake only.
-
-🎯 MATCH CARD
-⚽ Match: PSG vs Lyon
-📊 Odds Rating: -9
-📈 Market: SUSPICIOUS
-👕 Lineup: Expected ⚠ — Live ❌ (Mbappé OUT)
-📉 Odds Movement: Rising
-🧠 Bookmaker: TRAP
-⚠ Trap Level: HIGH
-⭐ Score: 4.2/10
-💰 Stake: 0U
-❌ Decision: NO BET
-
-Short Reason: Rising odds + key player out + trap pattern detected. Stay out.
-
-🏆 TOP PICKS
-
-🥇 #1 — Manchester City vs Brighton (2U)
-🥈 #2 — Real Madrid vs Getafe (1.5U)
-🥉 #3 — Bayer Leverkusen vs Werder Bremen (1U)
-
-BANKER: Manchester City vs Brighton — Score 8.7/10`;
-
-type DateOption = "today" | "tomorrow" | "day_after_tomorrow";
+import { PLANS } from "@/lib/plans";
+import { ChevronDown, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "NODE_47 — The market whispers. We listen." },
+      {
+        name: "description",
+        content:
+          "NODE_47 — Fusion Engine. Un desk d'analyse discipliné pour les marchés football. Douze phases. Sans bruit. Sans valeur fabriquée.",
+      },
+      { property: "og:title", content: "NODE_47 — The market whispers. We listen." },
+      {
+        property: "og:description",
+        content: "Scan. Validate. Execute. Le moteur de filtrage des marchés football pour traders disciplinés.",
+      },
+    ],
+  }),
+  component: LandingPage,
 });
 
-function Index() {
-  const { user, loading, hasActiveSubscription, subscriptionExpiresAt } = useAuth();
+const FAQ = [
+  {
+    q: "Why only two scans per day?",
+    a: "Discipline is the product. Two scans force you to choose your moments — one for the early kickoffs, one for the later card. More scans dilute attention.",
+  },
+  {
+    q: "How is payment handled?",
+    a: "USDT on the Tron network (TRC20), via Binance, TronLink or any compatible wallet. Verification is automatic and on-chain. A manual fallback by our desk completes anything the chain doesn't resolve within 24h.",
+  },
+  {
+    q: "What happens if I renew before expiry?",
+    a: "Your remaining time is preserved. The new duration is added on top of your current expiry — never lost.",
+  },
+  {
+    q: "Are the picks guaranteed to win?",
+    a: "No. NODE_47 is an analytical instrument, not an oracle. It filters markets through a strict protocol — your decisions remain yours alone.",
+  },
+  {
+    q: "Why are some scans empty?",
+    a: "By design. If no fixture survives the twelve phases, the scan returns No Bet. You're not paid to bet. You're paid to execute correctly.",
+  },
+];
+
+function LandingPage() {
+  const { user, loading } = useAuth();
   const navigate = useNavigate();
-  const runScanFn = useServerFn(runScan);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const [dateOpt, setDateOpt] = useState<DateOption>("today");
-  const [scanning, setScanning] = useState(false);
-  const [result, setResult] = useState<string | null>(null);
-  const [usedToday, setUsedToday] = useState(0);
-  const [errorBanner, setErrorBanner] = useState<string | null>(null);
-
+  // Logged-in users go straight to the scan console.
   useEffect(() => {
-    if (!loading && !user) navigate({ to: "/auth" });
+    if (!loading && user) navigate({ to: "/scan" });
   }, [user, loading, navigate]);
 
-  useEffect(() => {
-    if (!user) return;
-    const today = new Date().toISOString().slice(0, 10);
-    supabase
-      .from("scan_usage")
-      .select("count")
-      .eq("user_id", user.id)
-      .eq("usage_date", today)
-      .maybeSingle()
-      .then(({ data }) => setUsedToday(data?.count ?? 0));
-  }, [user, result]);
-
-  const handleScan = async () => {
-    setErrorBanner(null);
-    setResult(null);
-    setScanning(true);
-    try {
-      const res = await runScanFn({ data: { targetDate: dateOpt } });
-      if (!res.ok) {
-        setErrorBanner(res.message);
-        toast.error(res.message);
-      } else {
-        setResult(res.result);
-        toast.success(`Scan complete · ${res.remaining} scan${res.remaining === 1 ? "" : "s"} left today`);
-      }
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : "Scan failed";
-      setErrorBanner(msg);
-      toast.error(msg);
-    } finally {
-      setScanning(false);
-    }
-  };
-
-  if (loading || !user) {
+  if (loading || user) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
@@ -138,177 +66,216 @@ function Index() {
     );
   }
 
-  const remaining = Math.max(0, 2 - usedToday);
-  const canScan = hasActiveSubscription && remaining > 0 && !scanning;
-
   return (
     <div className="min-h-screen">
       <NavBar />
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
-        {/* Hero */}
-        <section className="mb-8 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.3em] text-primary">
-            <span className="pulse-dot" /> Market Scanning Desk
+      {/* HERO — magazine cover */}
+      <section className="relative border-b border-border">
+        <div className="mx-auto max-w-3xl px-5 py-14 sm:py-20">
+          {/* Masthead */}
+          <div className="mb-12 flex flex-wrap items-baseline gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.22em] text-primary">
+            <span>NODE_47 — VOL. I · ISSUE 01</span>
+            <span className="text-muted-foreground">·</span>
+            <span className="text-muted-foreground">SCAN · VALIDATE · EXECUTE</span>
           </div>
-          <h1 className="mt-4 font-mono text-4xl font-bold tracking-tight sm:text-5xl">
-            SCAN. <span className="text-primary">VALIDATE.</span> PROCEED.
-          </h1>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">
-            Disciplined football market scanner. Structural signals, trap detection, and clean execution only.
+
+          {/* Eyebrow */}
+          <p className="mb-5 font-serif text-base italic text-primary sm:text-lg">
+            — A bookmaker trader's desk
           </p>
-        </section>
 
-        {/* Subscription banner */}
-        {!hasActiveSubscription && (
-          <Card className="mb-6 border-banker/40 bg-banker/5">
-            <CardContent className="flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-3">
-                <Crown className="mt-0.5 h-5 w-5 text-banker" />
-                <div>
-                  <p className="font-semibold text-banker">Subscription required</p>
-                  <p className="text-sm text-muted-foreground">
-                    Activate a plan with USDT (TRC20) to run scans.
-                  </p>
-                </div>
-              </div>
-              <Link to="/subscribe">
-                <Button className="bg-banker text-banker-foreground hover:bg-banker/90">View plans</Button>
-              </Link>
-            </CardContent>
-          </Card>
-        )}
+          {/* Big serif title */}
+          <h1 className="font-serif text-[3rem] font-semibold leading-[1.02] tracking-tight sm:text-[5rem] sm:leading-[0.98]">
+            The market{" "}
+            <span className="italic text-primary underline decoration-primary/70 decoration-[3px] underline-offset-[10px]">
+              whispers
+            </span>
+            .
+            <br />
+            We listen.
+          </h1>
 
-        {hasActiveSubscription && subscriptionExpiresAt && (
-          <div className="mb-6 flex items-center justify-between rounded-md border border-primary/30 bg-primary/5 px-4 py-2.5 font-mono text-xs">
-            <span className="flex items-center gap-2 text-primary">
-              <span className="pulse-dot" /> ACCESS GRANTED
-            </span>
-            <span className="text-muted-foreground">
-              Expires {new Date(subscriptionExpiresAt).toLocaleString()}
-            </span>
+          {/* Diamond divider */}
+          <div className="my-10 flex items-center gap-4">
+            <div className="h-px flex-1 bg-border" />
+            <span className="text-primary">◆</span>
+            <div className="h-px flex-1 bg-border" />
           </div>
-        )}
 
-        {/* Scan console */}
-        <Card className="mb-6 overflow-hidden border-border bg-card/60 shadow-card backdrop-blur">
-          <CardContent className="p-6 sm:p-8">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="font-mono text-sm uppercase tracking-[0.25em] text-muted-foreground">
-                &gt; Scan Console
-              </h2>
-              <span className="font-mono text-xs text-muted-foreground">
-                {remaining}/2 scans left today
-              </span>
-            </div>
+          {/* Lede */}
+          <p className="font-serif text-xl leading-relaxed text-foreground/90 sm:text-2xl">
+            A disciplined scanning desk for football markets. Twelve phases. No noise. No fabricated value.
+          </p>
 
-            {/* Date picker */}
-            <div className="mb-6 grid grid-cols-3 gap-2">
-              {([
-                { v: "today", l: "Today" },
-                { v: "tomorrow", l: "Tomorrow" },
-                { v: "day_after_tomorrow", l: "Day +2" },
-              ] as { v: DateOption; l: string }[]).map((opt) => (
-                <button
-                  key={opt.v}
-                  onClick={() => setDateOpt(opt.v)}
-                  disabled={scanning}
-                  className={`rounded-md border px-3 py-3 font-mono text-xs uppercase tracking-wider transition ${
-                    dateOpt === opt.v
-                      ? "border-primary bg-primary/10 text-primary shadow-glow"
-                      : "border-border bg-secondary/40 text-muted-foreground hover:border-border hover:text-foreground"
-                  }`}
-                >
-                  {opt.l}
-                </button>
-              ))}
-            </div>
+          {/* CTAs */}
+          <div className="mt-10 space-y-3">
+            <Link to="/auth" className="block">
+              <Button className="h-14 w-full rounded-md bg-primary font-mono text-sm font-bold uppercase tracking-[0.25em] text-primary-foreground hover:bg-primary/90">
+                OPEN THE DESK →
+              </Button>
+            </Link>
+            <Link to="/subscribe" className="block">
+              <Button
+                variant="outline"
+                className="h-14 w-full rounded-md border-primary/60 bg-transparent font-mono text-sm font-bold uppercase tracking-[0.25em] text-primary hover:bg-primary/10"
+              >
+                VIEW PLANS
+              </Button>
+            </Link>
+          </div>
 
-            {/* Run button */}
-            <Button
-              onClick={handleScan}
-              disabled={!canScan}
-              className="h-14 w-full gradient-signal font-mono text-base font-bold uppercase tracking-[0.25em] text-primary-foreground shadow-glow disabled:opacity-50"
-            >
-              {scanning ? (
-                <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                  SCANNING…
-                </>
-              ) : !hasActiveSubscription ? (
-                <>
-                  <Lock className="mr-2 h-4 w-4" />
-                  LOCKED
-                </>
-              ) : remaining === 0 ? (
-                "DAILY LIMIT REACHED"
-              ) : (
-                <>
-                  <Radar className="mr-2 h-5 w-5" />[ RUN SCAN ]
-                </>
-              )}
-            </Button>
+          <p className="mt-6 text-center font-mono text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
+            · USDT TRC20 · 2 SCANS / DAY · FROM $2
+          </p>
+        </div>
+      </section>
 
-            <Button
-              onClick={() => {
-                setErrorBanner(null);
-                setResult(DEMO_SCAN_OUTPUT);
-                toast.success("Demo scan loaded — preview only, no quota used");
-              }}
-              variant="outline"
-              className="mt-3 h-10 w-full gap-2 font-mono text-xs uppercase tracking-[0.2em]"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              Load Demo Scan (preview UI)
-            </Button>
+      {/* PRICING */}
+      <section id="pricing" className="border-b border-border">
+        <div className="mx-auto max-w-3xl px-5 py-16 sm:py-20">
+          <div className="text-center">
+            <p className="font-mono text-sm tracking-[0.25em] text-primary">// PRICING</p>
+            <h2 className="mt-4 font-serif text-4xl font-semibold leading-tight sm:text-5xl">
+              Choisissez votre forfait
+            </h2>
+            <p className="mt-5 font-serif text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Tous les forfaits incluent <span className="font-mono text-primary">2 scans / jour</span>.
+              <br />
+              Paiement <span className="font-mono text-primary">USDT TRC20</span> via Binance.
+            </p>
+          </div>
 
-            {scanning && (
-              <div className="mt-4 overflow-hidden rounded-md border border-primary/30">
-                <div className="h-1 bg-primary/20">
-                  <div
-                    className="h-full bg-gradient-to-r from-transparent via-primary to-transparent"
-                    style={{
-                      backgroundSize: "200% 100%",
-                      animation: "shimmer 1.6s linear infinite",
-                    }}
-                  />
+          <div className="mt-12 space-y-5">
+            {PLANS.map((p) => (
+              <article
+                key={p.id}
+                className={`relative rounded-xl border p-6 sm:p-7 ${
+                  p.popular
+                    ? "border-primary/70 bg-primary/[0.04] shadow-glow"
+                    : p.highlight
+                      ? "border-primary/40 bg-card/40"
+                      : "border-border bg-card/40"
+                }`}
+              >
+                {p.badge && (
+                  <span
+                    className={`absolute -top-3 left-5 rounded-md border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] ${
+                      p.popular
+                        ? "border-primary bg-background text-primary"
+                        : "border-primary/50 bg-background text-primary"
+                    }`}
+                  >
+                    {p.badge}
+                  </span>
+                )}
+
+                <p className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
+                  {p.label}
+                </p>
+
+                <div className="mt-3 flex items-baseline gap-3">
+                  <span className="font-mono text-5xl font-bold tracking-tight text-foreground">
+                    {p.amount_usdt}
+                  </span>
+                  <span className="font-mono text-2xl font-semibold text-foreground">USDT</span>
                 </div>
-                <div className="px-4 py-3 font-mono text-xs text-muted-foreground">
-                  &gt; PHASE 0 → time filter… PHASE 1 → soccer-rating signals… PHASE 5 → trap detection…
+
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {p.fcfa} · {p.duration_label}
+                </p>
+
+                <ul className="mt-6 space-y-2.5">
+                  {p.perks.map((perk) => (
+                    <li key={perk} className="flex items-start gap-3 text-sm text-foreground/85">
+                      <span className="mt-0.5 text-primary">✓</span>
+                      <span>{perk}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <Link to="/auth" className="mt-7 block">
+                  <Button
+                    variant="outline"
+                    className={`h-12 w-full rounded-md font-mono text-sm font-bold uppercase tracking-[0.25em] ${
+                      p.popular
+                        ? "border-transparent bg-primary text-primary-foreground hover:bg-primary/90"
+                        : "border-primary/40 bg-transparent text-foreground hover:bg-primary/10 hover:text-primary"
+                    }`}
+                  >
+                    S'INSCRIRE →
+                  </Button>
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="border-b border-border">
+        <div className="mx-auto max-w-3xl px-5 py-16 sm:py-20">
+          <div className="text-center">
+            <p className="font-mono text-sm tracking-[0.25em] text-primary">NOTES &amp; QUERIES</p>
+            <h2 className="mt-5 font-serif text-5xl font-semibold leading-[1.05] sm:text-6xl">
+              For your consideration.
+            </h2>
+          </div>
+
+          <div className="mt-12">
+            <div className="border-t border-border" />
+            {FAQ.map((item, i) => {
+              const open = openFaq === i;
+              return (
+                <div key={i} className="border-b border-border">
+                  <button
+                    onClick={() => setOpenFaq(open ? null : i)}
+                    className="flex w-full items-start justify-between gap-4 py-6 text-left transition hover:opacity-90"
+                  >
+                    <h3 className="font-serif text-2xl font-medium leading-snug text-foreground sm:text-[28px]">
+                      {item.q}
+                    </h3>
+                    <ChevronDown
+                      className={`mt-2 h-5 w-5 shrink-0 text-primary transition-transform ${
+                        open ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {open && (
+                    <div className="pb-7 pr-10">
+                      <p className="font-serif text-lg italic leading-relaxed text-muted-foreground">
+                        {item.a}
+                      </p>
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-            {errorBanner && (
-              <div className="mt-4 flex items-start gap-2 rounded-md border border-nobet/40 bg-nobet/10 p-3 text-sm text-nobet">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{errorBanner}</span>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Result */}
-        {result && <ScanCards text={result} />}
-
-        {!result && !scanning && (
-          <Card className="border-dashed border-border bg-transparent">
-            <CardContent className="flex flex-col items-center gap-2 p-10 text-center">
-              <Radar className="h-8 w-8 text-muted-foreground" />
-              <p className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                Awaiting scan instruction
-              </p>
-              <p className="max-w-md text-sm text-muted-foreground">
-                Pick a target date and tap [ RUN SCAN ]. The desk will scan soccer-rating, validate signals, and
-                output match cards plus the day&apos;s top picks.
-              </p>
-            </CardContent>
-          </Card>
-        )}
-      </main>
+      {/* METHODOLOGY anchor target */}
+      <section id="methodologie" className="border-b border-border">
+        <div className="mx-auto max-w-3xl px-5 py-16 text-center sm:py-20">
+          <p className="font-mono text-sm tracking-[0.25em] text-primary">// MÉTHODOLOGIE</p>
+          <h2 className="mt-5 font-serif text-4xl font-semibold leading-tight sm:text-5xl">
+            Twelve phases. <span className="italic text-primary">No fabricated value.</span>
+          </h2>
+          <p className="mt-6 font-serif text-lg leading-relaxed text-muted-foreground">
+            Chaque scan traverse douze filtres : timing, cotes, mouvement de marché, lineup,
+            bookmaker pricing, détection de pièges. Si un fixture ne passe pas, il est rejeté.
+            Le silence est aussi une réponse.
+          </p>
+          <Link to="/auth" className="mt-10 inline-block">
+            <Button className="h-12 rounded-md bg-primary px-8 font-mono text-sm font-bold uppercase tracking-[0.25em] text-primary-foreground hover:bg-primary/90">
+              OPEN THE DESK →
+            </Button>
+          </Link>
+        </div>
+      </section>
 
       <Footer />
     </div>
   );
 }
-
