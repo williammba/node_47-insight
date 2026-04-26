@@ -34,6 +34,42 @@ function SubscribePage() {
   const [txHash, setTxHash] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [requests, setRequests] = useState<PaymentRequest[]>([]);
+  const PAYMENT_WINDOW_SECONDS = 15 * 60;
+  const [deadline, setDeadline] = useState<number | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState<number>(PAYMENT_WINDOW_SECONDS);
+
+  // Start / reset countdown when a plan is selected
+  useEffect(() => {
+    if (!selected) {
+      setDeadline(null);
+      setSecondsLeft(PAYMENT_WINDOW_SECONDS);
+      return;
+    }
+    const end = Date.now() + PAYMENT_WINDOW_SECONDS * 1000;
+    setDeadline(end);
+    setSecondsLeft(PAYMENT_WINDOW_SECONDS);
+  }, [selected?.id]);
+
+  // Tick every second
+  useEffect(() => {
+    if (!deadline) return;
+    const tick = () => {
+      const left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
+      setSecondsLeft(left);
+      if (left === 0) {
+        toast.error("Délai de paiement expiré. Veuillez sélectionner à nouveau un plan.");
+        setSelected(null);
+        setTxHash("");
+      }
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [deadline]);
+
+  const expired = selected !== null && secondsLeft <= 0;
+  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+  const ss = String(secondsLeft % 60).padStart(2, "0");
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/auth" });
@@ -60,6 +96,12 @@ function SubscribePage() {
 
   const submitTx = async () => {
     if (!user || !selected || !txHash.trim()) return;
+    if (deadline && Date.now() > deadline) {
+      toast.error("Délai de paiement expiré. Veuillez sélectionner à nouveau un plan.");
+      setSelected(null);
+      setTxHash("");
+      return;
+    }
     setSubmitting(true);
     try {
       const { error } = await supabase.from("payment_requests").insert({
@@ -148,6 +190,32 @@ function SubscribePage() {
         {selected && (
           <Card className="mb-8 border-primary/30 bg-card/80 shadow-card">
             <CardContent className="space-y-5 p-6">
+              {/* Countdown */}
+              <div
+                className={`flex items-center justify-between gap-3 rounded-md border px-4 py-3 ${
+                  expired
+                    ? "border-nobet/40 bg-nobet/10"
+                    : secondsLeft <= 60
+                      ? "border-nobet/40 bg-nobet/5"
+                      : "border-banker/40 bg-banker/5"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Clock className={`h-4 w-4 ${expired ? "text-nobet" : "text-banker"}`} />
+                  <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                    {expired ? "Délai expiré" : "Temps restant pour finaliser le paiement"}
+                  </span>
+                </div>
+                <span
+                  className={`font-mono text-lg font-bold tabular-nums ${
+                    expired ? "text-nobet" : secondsLeft <= 60 ? "text-nobet" : "text-banker"
+                  }`}
+                  aria-live="polite"
+                >
+                  {mm}:{ss}
+                </span>
+              </div>
+
               <div>
                 <div className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">Step 1</div>
                 <p className="mt-1 text-sm">
@@ -204,10 +272,16 @@ function SubscribePage() {
 
               <Button
                 onClick={submitTx}
-                disabled={submitting || txHash.trim().length < 10}
+                disabled={submitting || expired || txHash.trim().length < 10}
                 className="w-full gradient-signal text-primary-foreground"
               >
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "SUBMIT FOR VALIDATION"}
+                {submitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : expired ? (
+                  "DÉLAI EXPIRÉ — RESÉLECTIONNEZ UN PLAN"
+                ) : (
+                  "SUBMIT FOR VALIDATION"
+                )}
               </Button>
             </CardContent>
           </Card>
