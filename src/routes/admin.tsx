@@ -40,8 +40,12 @@ import {
   setAdminRole,
   type AdminUserRow,
 } from "@/lib/admin.functions";
-import { adminResetUserDevice } from "@/lib/device.functions";
-import { Smartphone } from "lucide-react";
+import {
+  adminResetUserDevice,
+  adminGetUserDeviceStatus,
+  type AdminDeviceStatus,
+} from "@/lib/device.functions";
+import { Smartphone, RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -58,6 +62,18 @@ async function errMsg(e: unknown, fallback: string): Promise<string> {
   }
   if (e instanceof Error) return e.message;
   return fallback;
+}
+
+function formatWaitHours(hours: number): string {
+  if (hours <= 0) return "0h";
+  if (hours < 1) {
+    const mins = Math.max(1, Math.ceil(hours * 60));
+    return `${mins} min`;
+  }
+  const h = Math.floor(hours);
+  const m = Math.round((hours - h) * 60);
+  if (m === 0) return `${h}h`;
+  return `${h}h ${m}min`;
 }
 
 interface PR {
@@ -84,6 +100,7 @@ function AdminPage() {
   const revokeSubFn = useServerFn(revokeSubscription);
   const setAdminFn = useServerFn(setAdminRole);
   const resetDeviceFn = useServerFn(adminResetUserDevice);
+  const getDeviceStatusFn = useServerFn(adminGetUserDeviceStatus);
 
   // Payments
   const [requests, setRequests] = useState<PR[]>([]);
@@ -100,6 +117,8 @@ function AdminPage() {
   const [scanCount, setScanCount] = useState("0");
   const [grantDays, setGrantDays] = useState("7");
   const [dialogBusy, setDialogBusy] = useState(false);
+  const [deviceStatus, setDeviceStatus] = useState<AdminDeviceStatus | null>(null);
+  const [deviceLoading, setDeviceLoading] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/auth" });
@@ -199,7 +218,28 @@ function AdminPage() {
     setEditing(u);
     setScanCount(String(u.scans_today));
     setGrantDays("7");
+    setDeviceStatus(null);
   };
+
+  const loadDeviceStatus = async (uid: string) => {
+    setDeviceLoading(true);
+    try {
+      const res = await getDeviceStatusFn({ data: { userId: uid } });
+      setDeviceStatus(res);
+    } catch (e) {
+      toast.error(await errMsg(e, t("admin.deviceCheckFailed")));
+      setDeviceStatus(null);
+    } finally {
+      setDeviceLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (editing?.user_id) {
+      loadDeviceStatus(editing.user_id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing?.user_id]);
 
   const saveScanCount = async () => {
     if (!editing) return;
@@ -277,12 +317,24 @@ function AdminPage() {
 
   const resetDevice = async () => {
     if (!editing) return;
-    if (!confirm(`Réinitialiser l'appareil enregistré pour ${editing.email ?? editing.user_id} ? L'utilisateur pourra se connecter immédiatement depuis un nouvel appareil.`))
+    const label = editing.email ?? editing.user_id;
+    let summary = "";
+    if (deviceStatus?.targetAdmin) {
+      summary = ` (${t("admin.deviceTargetAdmin")})`;
+    } else if (!deviceStatus?.hasDevice) {
+      summary = ` (${t("admin.deviceNone")})`;
+    } else if (deviceStatus.locked) {
+      summary = ` — ${t("admin.deviceLocked")} ${formatWaitHours(deviceStatus.waitHours)}.`;
+    } else {
+      summary = ` — ${t("admin.deviceFree")}`;
+    }
+    if (!confirm(`${t("admin.deviceResetConfirm")}\n\n${label}${summary}\n\n${t("admin.deviceResetHelp")}`))
       return;
     setDialogBusy(true);
     try {
       await resetDeviceFn({ data: { userId: editing.user_id } });
-      toast.success("Appareil réinitialisé. L'utilisateur peut maintenant se connecter ailleurs.");
+      toast.success(t("admin.deviceResetDone"));
+      await loadDeviceStatus(editing.user_id);
     } catch (e) {
       toast.error(await errMsg(e, "Échec de la réinitialisation"));
     } finally {
@@ -735,26 +787,89 @@ function AdminPage() {
               </section>
 
               <section className="space-y-2">
-                <Label className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  Appareil
-                </Label>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground">
-                    Réinitialiser le verrou d'appareil (48h) pour cet utilisateur
-                  </span>
+                <div className="flex items-center justify-between">
+                  <Label className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                    {t("admin.deviceSection")}
+                  </Label>
+                  <Button
+                    onClick={() => editing && loadDeviceStatus(editing.user_id)}
+                    disabled={deviceLoading}
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${deviceLoading ? "animate-spin" : ""}`} />
+                    <span className="ml-1.5 text-[11px]">{t("admin.deviceRefresh")}</span>
+                  </Button>
+                </div>
+
+                <div className="rounded-md border border-border bg-secondary/20 p-3 text-sm">
+                  {deviceLoading && !deviceStatus ? (
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <span className="text-[12px]">{t("admin.deviceLoading")}</span>
+                    </div>
+                  ) : deviceStatus?.targetAdmin ? (
+                    <div className="flex items-start gap-2 text-banker">
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span className="text-[12px]">{t("admin.deviceTargetAdmin")}</span>
+                    </div>
+                  ) : !deviceStatus?.hasDevice ? (
+                    <div className="flex items-start gap-2 text-muted-foreground">
+                      <Smartphone className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span className="text-[12px]">{t("admin.deviceNone")}</span>
+                    </div>
+                  ) : deviceStatus.locked ? (
+                    <div className="space-y-1.5">
+                      <div className="flex items-start gap-2 text-nobet">
+                        <Lock className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span className="text-[12px]">
+                          {t("admin.deviceLocked")}{" "}
+                          <span className="font-mono font-semibold text-foreground">
+                            {formatWaitHours(deviceStatus.waitHours)}
+                          </span>
+                        </span>
+                      </div>
+                      {deviceStatus.lastSeenAt && (
+                        <div className="ml-6 text-[11px] text-muted-foreground">
+                          {t("admin.deviceLastSeen")}: {new Date(deviceStatus.lastSeenAt).toLocaleString()}
+                        </div>
+                      )}
+                      {deviceStatus.userAgent && (
+                        <div className="ml-6 truncate text-[11px] text-muted-foreground" title={deviceStatus.userAgent}>
+                          {t("admin.deviceUA")}: {deviceStatus.userAgent}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5">
+                      <div className="flex items-start gap-2 text-bet">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span className="text-[12px]">{t("admin.deviceFree")}</span>
+                      </div>
+                      {deviceStatus.lastSeenAt && (
+                        <div className="ml-6 text-[11px] text-muted-foreground">
+                          {t("admin.deviceLastSeen")}: {new Date(deviceStatus.lastSeenAt).toLocaleString()}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-end">
                   <Button
                     onClick={resetDevice}
-                    disabled={dialogBusy}
+                    disabled={dialogBusy || deviceStatus?.targetAdmin || !deviceStatus?.hasDevice}
                     variant="outline"
                     size="sm"
-                    className="ml-auto border-banker/40 text-banker hover:bg-banker/10"
+                    className="border-banker/40 text-banker hover:bg-banker/10 disabled:opacity-50"
                   >
                     <Smartphone className="mr-1.5 h-3.5 w-3.5" />
-                    Réinitialiser appareil
+                    {t("admin.deviceResetBtn")}
                   </Button>
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  Permet à l'utilisateur de se connecter immédiatement depuis un nouvel appareil sans attendre 48h.
+                  {t("admin.deviceResetHelp")}
                 </p>
               </section>
             </div>

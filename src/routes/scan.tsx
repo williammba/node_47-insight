@@ -10,6 +10,7 @@ import { ScanCards } from "@/components/ScanCards";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, Radar, Crown, Lock, AlertCircle, Sparkles } from "lucide-react";
+import { DeviceLockBanner } from "@/components/DeviceLockBanner";
 import { toast } from "sonner";
 
 const DEMO_SCAN_OUTPUT = `🎯 MATCH CARD
@@ -165,6 +166,10 @@ function ScanConsole() {
             {t("scan.subtitle")}
           </p>
         </section>
+
+        <div className="mb-6">
+          <DeviceLockBanner />
+        </div>
 
         {!hasActiveSubscription && (
           <Card className="mb-6 border-banker/40 bg-banker/5">
