@@ -266,10 +266,16 @@ function SubscribePage() {
 
               <Button
                 onClick={submitTx}
-                disabled={submitting || txHash.trim().length < 10}
+                disabled={submitting || expired || txHash.trim().length < 10}
                 className="w-full gradient-signal text-primary-foreground"
               >
-                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "SUBMIT FOR VALIDATION"}
+                {submitting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : expired ? (
+                  "DÉLAI EXPIRÉ — RESÉLECTIONNEZ UN PLAN"
+                ) : (
+                  "SUBMIT FOR VALIDATION"
+                )}
               </Button>
             </CardContent>
           </Card>
