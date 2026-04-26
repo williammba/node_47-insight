@@ -157,14 +157,32 @@ function SubscribePage() {
               </div>
 
               <div className="rounded-md border border-border bg-secondary/40 p-3">
-                <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                   USDT TRC20 Wallet
                 </div>
-                <div className="flex items-center gap-2">
-                  <code className="flex-1 break-all font-mono text-xs sm:text-sm">{USDT_WALLET}</code>
-                  <Button size="sm" variant="ghost" onClick={copy}>
-                    <Copy className="h-4 w-4" />
-                  </Button>
+                <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
+                  <div className="shrink-0 rounded-md border border-border bg-white p-2">
+                    <img
+                      src={usdtQrCode}
+                      alt="QR code USDT TRC20"
+                      className="h-32 w-32 object-contain"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="flex w-full flex-1 flex-col gap-2">
+                    <div className="inline-flex items-center gap-1 self-start rounded-full border border-banker/30 bg-banker/5 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-banker">
+                      <QrCode className="h-3 w-3" /> Scannez ou copiez l'adresse
+                    </div>
+                    <div className="flex items-center gap-2 rounded-md border border-border bg-background/40 p-2">
+                      <code className="flex-1 break-all font-mono text-xs sm:text-sm">{USDT_WALLET}</code>
+                      <Button size="sm" variant="ghost" onClick={copy}>
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      Réseau : TRC20 uniquement
+                    </p>
+                  </div>
                 </div>
               </div>
 
