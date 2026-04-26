@@ -28,6 +28,17 @@ export const claimDevice = createServerFn({ method: "POST" })
       return { ok: false, status: "error" as const, waitHours: 0, token: "", admin: false };
     }
 
+    // HARD ADMIN BYPASS — checked here in addition to inside the RPC, so an
+    // admin can NEVER be locked out even if the RPC behaves unexpectedly,
+    // if there is a stale row in user_devices, or during a race condition.
+    const { data: adminRow } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    const callerIsAdmin = Boolean(adminRow);
+
     const { data: rpcData, error } = await supabaseAdmin.rpc("claim_device", {
       _user_id: userId,
       _device_id: data.deviceId,
@@ -37,6 +48,10 @@ export const claimDevice = createServerFn({ method: "POST" })
 
     if (error) {
       console.error("[device] claim_device RPC failed", error);
+      // Admins must never be blocked, even on RPC failure.
+      if (callerIsAdmin) {
+        return { ok: true, status: "ok" as const, waitHours: 0, token: data.deviceToken ?? "", admin: true };
+      }
       return { ok: false, status: "error" as const, waitHours: 0, token: "", admin: false };
     }
 
@@ -46,12 +61,21 @@ export const claimDevice = createServerFn({ method: "POST" })
       token?: string;
       admin?: boolean;
     };
+
+    // Admin override: if the caller is admin but the RPC somehow returned denied
+    // (stale row, race, etc.), force success and clear any blocking device row.
+    if (callerIsAdmin && result.status !== "ok") {
+      console.warn("[device] admin override applied — clearing stale device row", { userId });
+      await supabaseAdmin.from("user_devices").delete().eq("user_id", userId);
+      return { ok: true, status: "ok" as const, waitHours: 0, token: data.deviceToken ?? "", admin: true };
+    }
+
     return {
       ok: result.status === "ok",
       status: result.status,
       waitHours: Number(result.wait_hours ?? 0),
       token: result.token ?? "",
-      admin: Boolean(result.admin),
+      admin: Boolean(result.admin) || callerIsAdmin,
     };
   });
 
