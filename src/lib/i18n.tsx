@@ -54,6 +54,18 @@ const fr: Dict = {
   "device.switchIn": "Changement d'appareil possible dans",
   "device.noDeviceFingerprint": "Aucun appareil enregistré. Cet appareil sera verrouillé 48h dès la prochaine connexion.",
 
+  // Device-locked screen (full page)
+  "deviceLocked.body": "Votre compte est déjà actif sur un autre appareil. Vous pourrez vous reconnecter depuis cet appareil une fois le compte à rebours terminé.",
+  "deviceLocked.timeRemaining": "Temps restant",
+  "deviceLocked.thisDevice": "Empreinte de cet appareil",
+  "deviceLocked.refresh": "Vérifier maintenant",
+  "deviceLocked.checking": "Vérification…",
+  "deviceLocked.refreshed": "Temps restant mis à jour.",
+  "deviceLocked.refreshError": "Vérification impossible. Réessayez dans un instant.",
+  "deviceLocked.unlocked": "Appareil débloqué — connexion autorisée.",
+  "deviceLocked.canRetryNow": "Vous pouvez réessayer de vous connecter dès maintenant.",
+  "deviceLocked.backHome": "Retour à l'accueil",
+
   // Admin device section
   "admin.deviceSection": "Appareil de l'utilisateur",
   "admin.deviceLoading": "Vérification du statut…",
@@ -352,6 +364,18 @@ const en: Dict = {
   "device.canSwitchNow": "You can switch device right now.",
   "device.switchIn": "Device switch available in",
   "device.noDeviceFingerprint": "No device registered. This device will be locked for 48h on next sign-in.",
+
+  // Device-locked screen (full page)
+  "deviceLocked.body": "Your account is already active on another device. You will be able to sign in from this device once the countdown ends.",
+  "deviceLocked.timeRemaining": "Time remaining",
+  "deviceLocked.thisDevice": "This device fingerprint",
+  "deviceLocked.refresh": "Check now",
+  "deviceLocked.checking": "Checking…",
+  "deviceLocked.refreshed": "Remaining time updated.",
+  "deviceLocked.refreshError": "Check failed. Try again in a moment.",
+  "deviceLocked.unlocked": "Device unlocked — sign-in allowed.",
+  "deviceLocked.canRetryNow": "You can try signing in again now.",
+  "deviceLocked.backHome": "Back to home",
 
   // Admin device section
   "admin.deviceSection": "User device",
