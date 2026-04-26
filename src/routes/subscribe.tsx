@@ -159,7 +159,14 @@ function SubscribePage() {
             return (
               <button
                 key={p.id}
-                onClick={() => setSelected(p)}
+                onClick={() => {
+                  if (!user) {
+                    toast.info(t("sub.loginRequired"));
+                    navigate({ to: "/auth" });
+                    return;
+                  }
+                  setSelected(p);
+                }}
                 className={`relative rounded-lg border p-5 text-left transition ${
                   isSel
                     ? "border-primary bg-primary/10 shadow-glow"
