@@ -1,9 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
-import { useServerFn } from "@tanstack/react-start";
-import { runScan } from "@/lib/scan.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { NavBar, Footer } from "@/components/NavBar";
 import { ScanCards } from "@/components/ScanCards";
