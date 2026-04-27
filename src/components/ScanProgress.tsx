@@ -23,24 +23,36 @@ const DEFAULT_PHASES: ScanPhase[] = [
 interface ScanProgressProps {
   /** Whether the scan is actively running. When it flips to false, the bar completes. */
   active: boolean;
+  /**
+   * Optional server-driven current phase (0..N-1). When provided, the
+   * indicator stops simulating and reflects exactly the latest phase pushed
+   * by the backend SSE stream. The simulated timeline is still used as a
+   * gentle in-phase animation between server events.
+   */
+  currentPhase?: number;
   /** Optional override of the phase list. */
   phases?: ScanPhase[];
 }
 
 /**
- * Visual progress indicator simulating the multi-phase scan pipeline.
- * The backend doesn't stream — we fake a realistic timeline driven by per-phase
- * weights, but cap progress at ~92% until `active` becomes false (then we
- * snap to 100% to show completion).
+ * Visual progress indicator for the multi-phase scan pipeline.
+ *
+ * Two modes:
+ *  - Simulated (default): a per-phase timeline driven by `weight` values,
+ *    capped at ~92% until `active` becomes false.
+ *  - Server-driven: when `currentPhase` is provided, the indicator snaps to
+ *    that phase and computes progress from completed phase weights, with a
+ *    small intra-phase animation so the bar still feels alive between events.
  */
-export function ScanProgress({ active, phases = DEFAULT_PHASES }: ScanProgressProps) {
+export function ScanProgress({ active, currentPhase, phases = DEFAULT_PHASES }: ScanProgressProps) {
   const totalWeight = phases.reduce((s, p) => s + p.weight, 0);
-  const [elapsed, setElapsed] = useState(0); // seconds since start
+  const [elapsed, setElapsed] = useState(0); // seconds since current phase started (or scan start)
   const [completed, setCompleted] = useState(false);
 
+  // Reset the intra-phase timer whenever the server hands us a new phase, so
+  // the soft "still working" animation restarts from zero.
   useEffect(() => {
     if (!active) {
-      // On stop: finish the bar at 100% briefly
       setCompleted(true);
       return;
     }
@@ -51,23 +63,40 @@ export function ScanProgress({ active, phases = DEFAULT_PHASES }: ScanProgressPr
       setElapsed((performance.now() - start) / 1000);
     }, 200);
     return () => window.clearInterval(id);
-  }, [active]);
+  }, [active, currentPhase]);
 
-  // Determine current phase index from elapsed seconds — but cap at last phase.
-  let acc = 0;
+  // ---- Determine current index & raw progress -----------------------------
   let currentIdx = 0;
-  for (let i = 0; i < phases.length; i++) {
-    if (elapsed < acc + phases[i].weight) {
-      currentIdx = i;
-      break;
-    }
-    acc += phases[i].weight;
-    currentIdx = i; // last one if we overflow
-  }
+  let value: number;
 
-  // Raw progress in % based on time vs total weight, capped at 92 while active.
-  const raw = Math.min(100, (elapsed / totalWeight) * 100);
-  const value = completed ? 100 : Math.min(92, raw);
+  if (typeof currentPhase === "number") {
+    // Server-driven: clamp to known phase range.
+    currentIdx = Math.max(0, Math.min(phases.length - 1, currentPhase));
+
+    // Sum of weights of fully completed phases.
+    const completedWeight = phases
+      .slice(0, currentIdx)
+      .reduce((s, p) => s + p.weight, 0);
+    const phaseWeight = phases[currentIdx]?.weight ?? 1;
+    // Allow up to ~80% of the current phase's weight to fill in via the
+    // intra-phase animation, so we never sprint past the next real event.
+    const intraPhase = Math.min(0.8, elapsed / Math.max(phaseWeight, 1)) * phaseWeight;
+    const raw = ((completedWeight + intraPhase) / totalWeight) * 100;
+    value = completed ? 100 : Math.min(96, raw);
+  } else {
+    // Simulated: derive index from elapsed total.
+    let acc = 0;
+    for (let i = 0; i < phases.length; i++) {
+      if (elapsed < acc + phases[i].weight) {
+        currentIdx = i;
+        break;
+      }
+      acc += phases[i].weight;
+      currentIdx = i;
+    }
+    const raw = Math.min(100, (elapsed / totalWeight) * 100);
+    value = completed ? 100 : Math.min(92, raw);
+  }
 
   return (
     <div className="mt-4 overflow-hidden rounded-md border border-primary/30 bg-card/50">
