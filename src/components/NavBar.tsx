@@ -118,6 +118,7 @@ export function NavBar() {
                 </Link>
               )}
 
+              <ThemeToggle />
               <LanguageSwitcher />
 
               <DropdownMenu>
