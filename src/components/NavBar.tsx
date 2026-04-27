@@ -197,6 +197,7 @@ export function NavBar() {
           )}
           {!user && (
             <>
+              <ThemeToggle />
               <LanguageSwitcher />
               <Link
                 to="/auth"
