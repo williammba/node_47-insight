@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, Radar, Crown, Lock, AlertCircle, Sparkles } from "lucide-react";
 import { DeviceLockBanner } from "@/components/DeviceLockBanner";
+import { ScanProgress } from "@/components/ScanProgress";
 import { toast } from "sonner";
 
 const DEMO_SCAN_OUTPUT = `🎯 MATCH CARD
