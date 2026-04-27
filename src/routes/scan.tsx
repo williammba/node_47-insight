@@ -92,13 +92,17 @@ function ScanConsole() {
   const t = useT();
   const { user, loading, hasActiveSubscription, subscriptionExpiresAt } = useAuth();
   const navigate = useNavigate();
-  const runScanFn = useServerFn(runScan);
 
   const [dateOpt, setDateOpt] = useState<DateOption>("today");
   const [scanning, setScanning] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const [usedToday, setUsedToday] = useState(0);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  // Server-driven current phase (0..7). `undefined` = simulated mode.
+  const [currentPhase, setCurrentPhase] = useState<number | undefined>(undefined);
+  // Live streaming text accumulated from SSE deltas.
+  const [streamingText, setStreamingText] = useState("");
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/auth" });
@@ -116,20 +120,95 @@ function ScanConsole() {
       .then(({ data }) => setUsedToday(data?.count ?? 0));
   }, [user, result]);
 
+  // Cancel any in-flight stream when leaving the page.
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  /**
+   * Open the SSE stream and dispatch its events to local state.
+   * Errors and rate-limits are surfaced via the error banner + toast,
+   * matching the previous server-function behavior.
+   */
   const handleScan = async () => {
+    if (!user) return;
     setErrorBanner(null);
     setResult(null);
+    setStreamingText("");
+    setCurrentPhase(undefined);
     setScanning(true);
+
+    const controller = new AbortController();
+    abortRef.current?.abort();
+    abortRef.current = controller;
+
+    let assembled = "";
+    let finalText: string | null = null;
+    let remaining: number | null = null;
+
     try {
-      const res = await runScanFn({ data: { targetDate: dateOpt } });
-      if (!res.ok) {
-        setErrorBanner(res.message);
-        toast.error(res.message);
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+      if (!token) throw new Error(t("scan.failed"));
+
+      const resp = await fetch("/api/scan/stream", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ targetDate: dateOpt }),
+        signal: controller.signal,
+      });
+
+      if (!resp.body) throw new Error(t("scan.failed"));
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      let stopped = false;
+
+      while (!stopped) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+
+        let nl: number;
+        while ((nl = buf.indexOf("\n")) !== -1) {
+          let line = buf.slice(0, nl);
+          buf = buf.slice(nl + 1);
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          if (!line.startsWith("data: ")) continue;
+          const payload = line.slice(6).trim();
+          if (!payload) continue;
+          try {
+            const evt = JSON.parse(payload);
+            if (evt.type === "phase" && typeof evt.n === "number") {
+              setCurrentPhase(evt.n);
+            } else if (evt.type === "delta" && typeof evt.text === "string") {
+              assembled += evt.text;
+              setStreamingText(assembled);
+            } else if (evt.type === "done") {
+              finalText = typeof evt.full === "string" ? evt.full : assembled;
+              remaining = typeof evt.remaining === "number" ? evt.remaining : null;
+              stopped = true;
+              break;
+            } else if (evt.type === "error") {
+              throw new Error(evt.message || t("scan.failed"));
+            }
+          } catch (err) {
+            if (err instanceof Error && err.message) throw err;
+          }
+        }
+      }
+
+      if (finalText !== null) {
+        setResult(finalText);
+        const left = remaining ?? Math.max(0, 2 - (usedToday + 1));
+        toast.success(`${t("scan.complete")} ${left} ${t("scan.left")}`);
       } else {
-        setResult(res.result);
-        toast.success(`${t("scan.complete")} ${res.remaining} ${t("scan.left")}`);
+        setResult(assembled || t("scan.failed"));
       }
     } catch (e) {
+      if ((e as Error).name === "AbortError") return;
       const msg = e instanceof Error ? e.message : t("scan.failed");
       setErrorBanner(msg);
       toast.error(msg);
