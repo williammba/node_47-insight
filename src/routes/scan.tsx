@@ -337,10 +337,55 @@ function ScanConsole() {
 
             <Button
               onClick={() => {
+                if (scanning) return;
                 setErrorBanner(null);
-                setResult(DEMO_SCAN_OUTPUT);
-                toast.success(t("scan.demoLoaded"));
+                setResult(null);
+                setStreamingText("");
+                setCurrentPhase(0);
+                setScanning(true);
+
+                const controller = new AbortController();
+                abortRef.current?.abort();
+                abortRef.current = controller;
+
+                // Replay the demo output as if it were streaming in: chunk
+                // the text into small slices and walk through the 8 phases on
+                // a fixed timeline so the progress UI is fully exercised.
+                const text = DEMO_SCAN_OUTPUT;
+                const totalMs = 6000;
+                const tickMs = 40;
+                const ticks = Math.ceil(totalMs / tickMs);
+                const step = Math.max(1, Math.ceil(text.length / ticks));
+                let i = 0;
+                let phase = 0;
+                const start = performance.now();
+
+                const id = window.setInterval(() => {
+                  if (controller.signal.aborted) {
+                    window.clearInterval(id);
+                    return;
+                  }
+                  i = Math.min(text.length, i + step);
+                  setStreamingText(text.slice(0, i));
+
+                  // Advance the phase based on elapsed time (8 phases over totalMs).
+                  const elapsed = performance.now() - start;
+                  const nextPhase = Math.min(7, Math.floor((elapsed / totalMs) * 8));
+                  if (nextPhase !== phase) {
+                    phase = nextPhase;
+                    setCurrentPhase(phase);
+                  }
+
+                  if (i >= text.length) {
+                    window.clearInterval(id);
+                    setCurrentPhase(7);
+                    setResult(text);
+                    setScanning(false);
+                    toast.success(t("scan.demoLoaded"));
+                  }
+                }, tickMs);
               }}
+              disabled={scanning}
               variant="outline"
               className="mt-3 h-10 w-full gap-2 font-mono text-xs uppercase tracking-[0.2em]"
             >
