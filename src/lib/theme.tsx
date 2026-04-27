@@ -12,13 +12,13 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function detectInitial(): Theme {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return "light";
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY) as Theme | null;
     if (stored === "dark" || stored === "light") return stored;
   } catch {}
-  // Default to dark (existing brand)
-  return "dark";
+  // Default to light
+  return "light";
 }
 
 function applyTheme(t: Theme) {
