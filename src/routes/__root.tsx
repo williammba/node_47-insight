@@ -62,9 +62,9 @@ export const Route = createRootRoute({
 
 function RootShell({ children }: { children: React.ReactNode }) {
   // Avoid flash of wrong theme on first paint by reading localStorage in a tiny inline script.
-  const themeBootstrap = `(()=>{try{var t=localStorage.getItem('node47.theme');var d=document.documentElement;if(t==='light'){d.classList.add('light');d.classList.remove('dark');d.setAttribute('data-theme','light');}else{d.classList.add('dark');d.classList.remove('light');d.setAttribute('data-theme','dark');}}catch(e){document.documentElement.classList.add('dark');}})();`;
+  const themeBootstrap = `(()=>{try{var t=localStorage.getItem('node47.theme');var d=document.documentElement;if(t==='dark'){d.classList.add('dark');d.classList.remove('light');d.setAttribute('data-theme','dark');}else{d.classList.add('light');d.classList.remove('dark');d.setAttribute('data-theme','light');}}catch(e){document.documentElement.classList.add('light');}})();`;
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="light">
       <head>
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
