@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, Radar, Crown, Lock, AlertCircle, Sparkles } from "lucide-react";
 import { DeviceLockBanner } from "@/components/DeviceLockBanner";
+import { ScanProgress } from "@/components/ScanProgress";
 import { toast } from "sonner";
 
 const DEMO_SCAN_OUTPUT = `🎯 MATCH CARD
@@ -270,22 +271,7 @@ function ScanConsole() {
               {t("scan.loadDemo")}
             </Button>
 
-            {scanning && (
-              <div className="mt-4 overflow-hidden rounded-md border border-primary/30">
-                <div className="h-1 bg-primary/20">
-                  <div
-                    className="h-full bg-gradient-to-r from-transparent via-primary to-transparent"
-                    style={{
-                      backgroundSize: "200% 100%",
-                      animation: "shimmer 1.6s linear infinite",
-                    }}
-                  />
-                </div>
-                <div className="px-4 py-3 font-mono text-xs text-muted-foreground">
-                  {t("scan.phases")}
-                </div>
-              </div>
-            )}
+            {scanning && <ScanProgress active={scanning} />}
 
             {errorBanner && (
               <div className="mt-4 flex items-start gap-2 rounded-md border border-nobet/40 bg-nobet/10 p-3 text-sm text-nobet">

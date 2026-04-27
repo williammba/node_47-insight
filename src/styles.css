@@ -94,8 +94,70 @@
 }
 
 .dark {
+  /* Dark theme = default tokens above. Explicit class for completeness. */
   --background: oklch(0.13 0.005 60);
   --foreground: oklch(0.96 0.012 80);
+  --surface: oklch(0.16 0.006 60);
+  --surface-foreground: oklch(0.96 0.012 80);
+  --card: oklch(0.16 0.006 60);
+  --card-foreground: oklch(0.96 0.012 80);
+  --popover: oklch(0.16 0.006 60);
+  --popover-foreground: oklch(0.96 0.012 80);
+  --secondary: oklch(0.22 0.008 60);
+  --secondary-foreground: oklch(0.96 0.012 80);
+  --muted: oklch(0.20 0.008 60);
+  --muted-foreground: oklch(0.65 0.015 80);
+  --border: oklch(0.26 0.01 70);
+  --input: oklch(0.20 0.008 60);
+  --gradient-bg: radial-gradient(ellipse at top, oklch(0.17 0.01 70) 0%, oklch(0.10 0.005 60) 70%);
+  --shadow-card: 0 4px 24px -8px oklch(0 0 0 / 0.55), 0 0 0 1px oklch(0.26 0.01 70 / 0.6);
+}
+
+.light {
+  /* Light theme — warm editorial paper feel, amber accent preserved */
+  --background: oklch(0.985 0.005 80);
+  --foreground: oklch(0.18 0.01 60);
+
+  --surface: oklch(0.97 0.008 80);
+  --surface-foreground: oklch(0.18 0.01 60);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.01 60);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.01 60);
+
+  --primary: oklch(0.62 0.16 70);
+  --primary-foreground: oklch(0.98 0.01 80);
+
+  --secondary: oklch(0.94 0.01 80);
+  --secondary-foreground: oklch(0.22 0.01 60);
+
+  --muted: oklch(0.94 0.008 80);
+  --muted-foreground: oklch(0.46 0.015 70);
+
+  --accent: oklch(0.62 0.16 70 / 0.12);
+  --accent-foreground: oklch(0.45 0.16 70);
+
+  --destructive: oklch(0.55 0.22 25);
+  --destructive-foreground: oklch(0.98 0.01 80);
+
+  --border: oklch(0.88 0.008 80);
+  --input: oklch(0.94 0.008 80);
+  --ring: oklch(0.62 0.16 70);
+
+  --bet: oklch(0.62 0.16 70);
+  --bet-foreground: oklch(0.98 0.01 80);
+  --nobet: oklch(0.55 0.22 25);
+  --nobet-foreground: oklch(0.98 0.01 80);
+  --banker: oklch(0.65 0.17 75);
+  --banker-foreground: oklch(0.98 0.01 80);
+
+  --gradient-bg: radial-gradient(ellipse at top, oklch(0.99 0.005 80) 0%, oklch(0.94 0.01 80) 70%);
+  --gradient-signal: linear-gradient(135deg, oklch(0.68 0.17 75), oklch(0.58 0.16 65));
+  --gradient-banker: linear-gradient(135deg, oklch(0.68 0.17 75), oklch(0.58 0.16 65));
+  --shadow-glow: 0 0 32px -10px oklch(0.62 0.16 70 / 0.45);
+  --shadow-card: 0 4px 24px -10px oklch(0.2 0.01 60 / 0.18), 0 0 0 1px oklch(0.88 0.008 80 / 0.8);
+  --shadow-banker: 0 0 32px -10px oklch(0.65 0.17 75 / 0.4);
 }
 
 @layer base {
