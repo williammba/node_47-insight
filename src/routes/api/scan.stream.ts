@@ -13,11 +13,15 @@ import { SYSTEM_PROMPT } from "@/lib/system-prompt";
  * suited to streaming.
  *
  * Event types written to the client (one JSON object per `data:` line):
- *   { type: "phase",  n: number }                — current pipeline phase (0..7)
- *   { type: "delta",  text: string }             — new text chunk to append
- *   { type: "error",  code: string, message }    — terminal failure
- *   { type: "done",   remaining: number, full }  — successful completion
- */
+ *   { type: "progress", value: number }          — opaque [0..1] progress fraction
+ *   { type: "delta",    text: string }           — new text chunk to append
+ *   { type: "error",    code: string, message }  — terminal failure
+ *   { type: "done",     remaining: number, full } — successful completion
+ *
+ * Confidentiality: the server NEVER exposes pipeline phase indices, step
+ * names, or any internal protocol structure to the client. Internal phase
+ * detection is used only to drive the opaque progress fraction, and any
+ * "PHASE N" tokens the model emits are stripped from streamed text deltas.
 export const Route = createFileRoute("/api/scan/stream")({
   server: {
     handlers: {
