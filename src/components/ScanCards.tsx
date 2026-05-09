@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Target,
   AlertTriangle,
-  Sparkles,
+  
   Newspaper,
   Activity,
   Brain,
