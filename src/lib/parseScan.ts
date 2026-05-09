@@ -16,8 +16,6 @@
 //   📌 DÉCISION FINALE …
 //   💬 SYNTHÈSE FOLLOWERS …
 //
-//   (optional) TikTok card block — detected by "Format : 9:16" / "@NODE_47"
-//
 // A single response may contain multiple analyses (one per match).
 
 export type SignalLevel = "PROPRE" | "MOYEN" | "FAIBLE" | "SALE" | "UNKNOWN";
