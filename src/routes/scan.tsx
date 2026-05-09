@@ -133,8 +133,8 @@ function ScanConsole() {
   const [result, setResult] = useState<string | null>(null);
   const [usedToday, setUsedToday] = useState(0);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
-  // Server-driven current phase (0..7). `undefined` = simulated mode.
-  const [currentPhase, setCurrentPhase] = useState<number | undefined>(undefined);
+  // Server-driven progress fraction in [0..1]. `undefined` = simulated mode.
+  const [progress, setProgress] = useState<number | undefined>(undefined);
   // Live streaming text accumulated from SSE deltas.
   const [streamingText, setStreamingText] = useState("");
   const abortRef = useRef<AbortController | null>(null);
