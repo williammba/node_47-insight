@@ -139,7 +139,7 @@ function parseAnalysis(raw: string): Analysis | null {
   const headerLine = trimmed.split("\n").find((l) => /⚽/.test(l)) ?? "";
   const head = parseHeader(headerLine);
 
-  const { body, card } = splitOffTikTokCard(trimmed);
+  const body = trimmed;
 
   // Find each section's start index.
   type Hit = { key: string; idx: number; len: number };
