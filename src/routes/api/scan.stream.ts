@@ -265,7 +265,7 @@ export const Route = createFileRoute("/api/scan/stream")({
               result: finalText,
             });
 
-            send({ type: "phase", n: 7 });
+            sendProgress(1);
             send({
               type: "done",
               remaining: Math.max(0, 2 - (usedToday + 1)),
