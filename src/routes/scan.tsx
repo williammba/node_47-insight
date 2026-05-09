@@ -424,7 +424,7 @@ function ScanConsole() {
               {t("scan.loadDemo")}
             </Button>
 
-            {scanning && <ScanProgress active={scanning} currentPhase={currentPhase} />}
+            {scanning && <ScanProgress active={scanning} progress={progress} />}
 
             {scanning && streamingText && (
               <div className="mt-4 max-h-72 overflow-y-auto rounded-md border border-border bg-background/50 p-3 font-mono text-xs leading-relaxed text-muted-foreground">
