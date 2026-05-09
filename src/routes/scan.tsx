@@ -216,8 +216,8 @@ function ScanConsole() {
           if (!payload) continue;
           try {
             const evt = JSON.parse(payload);
-            if (evt.type === "phase" && typeof evt.n === "number") {
-              setCurrentPhase(evt.n);
+            if (evt.type === "progress" && typeof evt.value === "number") {
+              setProgress(evt.value);
             } else if (evt.type === "delta" && typeof evt.text === "string") {
               assembled += evt.text;
               setStreamingText(assembled);
