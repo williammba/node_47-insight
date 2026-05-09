@@ -133,8 +133,8 @@ function ScanConsole() {
   const [result, setResult] = useState<string | null>(null);
   const [usedToday, setUsedToday] = useState(0);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
-  // Server-driven current phase (0..7). `undefined` = simulated mode.
-  const [currentPhase, setCurrentPhase] = useState<number | undefined>(undefined);
+  // Server-driven progress fraction in [0..1]. `undefined` = simulated mode.
+  const [progress, setProgress] = useState<number | undefined>(undefined);
   // Live streaming text accumulated from SSE deltas.
   const [streamingText, setStreamingText] = useState("");
   const abortRef = useRef<AbortController | null>(null);
@@ -168,7 +168,7 @@ function ScanConsole() {
     setErrorBanner(null);
     setResult(null);
     setStreamingText("");
-    setCurrentPhase(undefined);
+    setProgress(undefined);
     setScanning(true);
 
     const controller = new AbortController();
@@ -216,8 +216,8 @@ function ScanConsole() {
           if (!payload) continue;
           try {
             const evt = JSON.parse(payload);
-            if (evt.type === "phase" && typeof evt.n === "number") {
-              setCurrentPhase(evt.n);
+            if (evt.type === "progress" && typeof evt.value === "number") {
+              setProgress(evt.value);
             } else if (evt.type === "delta" && typeof evt.text === "string") {
               assembled += evt.text;
               setStreamingText(assembled);
@@ -376,7 +376,7 @@ function ScanConsole() {
                 setErrorBanner(null);
                 setResult(null);
                 setStreamingText("");
-                setCurrentPhase(0);
+                setProgress(0);
                 setScanning(true);
 
                 const controller = new AbortController();
@@ -403,17 +403,13 @@ function ScanConsole() {
                   i = Math.min(text.length, i + step);
                   setStreamingText(text.slice(0, i));
 
-                  // Advance the phase based on elapsed time (8 phases over totalMs).
+                  // Advance the opaque progress fraction over totalMs.
                   const elapsed = performance.now() - start;
-                  const nextPhase = Math.min(7, Math.floor((elapsed / totalMs) * 8));
-                  if (nextPhase !== phase) {
-                    phase = nextPhase;
-                    setCurrentPhase(phase);
-                  }
+                  setProgress(Math.min(0.96, elapsed / totalMs));
 
                   if (i >= text.length) {
                     window.clearInterval(id);
-                    setCurrentPhase(7);
+                    setProgress(1);
                     setResult(text);
                     setScanning(false);
                     toast.success(t("scan.demoLoaded"));
@@ -428,7 +424,7 @@ function ScanConsole() {
               {t("scan.loadDemo")}
             </Button>
 
-            {scanning && <ScanProgress active={scanning} currentPhase={currentPhase} />}
+            {scanning && <ScanProgress active={scanning} progress={progress} />}
 
             {scanning && streamingText && (
               <div className="mt-4 max-h-72 overflow-y-auto rounded-md border border-border bg-background/50 p-3 font-mono text-xs leading-relaxed text-muted-foreground">
