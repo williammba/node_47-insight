@@ -1,8 +1,15 @@
 import { Card, CardContent } from "@/components/ui/card";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
   Target,
   AlertTriangle,
-  
   Newspaper,
   Activity,
   Brain,
@@ -10,6 +17,8 @@ import {
   CheckCircle2,
   XCircle,
   Ban,
+  Check,
+  X,
 } from "lucide-react";
 import {
   parseScan,
