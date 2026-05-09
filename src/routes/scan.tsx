@@ -426,12 +426,6 @@ function ScanConsole() {
 
             {scanning && <ScanProgress active={scanning} progress={progress} />}
 
-            {scanning && streamingText && (
-              <div className="mt-4 max-h-72 overflow-y-auto rounded-md border border-border bg-background/50 p-3 font-mono text-xs leading-relaxed text-muted-foreground">
-                <pre className="whitespace-pre-wrap break-words">{streamingText}<span className="ml-0.5 inline-block h-3 w-1.5 animate-pulse bg-primary align-middle" /></pre>
-              </div>
-            )}
-
             {errorBanner && (
               <div className="mt-4 flex items-start gap-2 rounded-md border border-nobet/40 bg-nobet/10 p-3 text-sm text-nobet">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
