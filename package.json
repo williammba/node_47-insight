@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "verify:prompt": "node scripts/verify-system-prompt.mjs"
+    "verify:prompt": "node scripts/verify-system-prompt.mjs",
+    "test": "node --test --experimental-strip-types scripts/*.test.mjs"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.25.5",
