@@ -22,6 +22,7 @@ import { SYSTEM_PROMPT } from "@/lib/system-prompt";
  * names, or any internal protocol structure to the client. Internal phase
  * detection is used only to drive the opaque progress fraction, and any
  * "PHASE N" tokens the model emits are stripped from streamed text deltas.
+ */
 export const Route = createFileRoute("/api/scan/stream")({
   server: {
     handlers: {
