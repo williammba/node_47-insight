@@ -168,12 +168,15 @@ function parseAnalysis(raw: string): Analysis | null {
   const { body, card } = splitOffTikTokCard(trimmed);
 
   // Find each section's start index.
-  const hits = SECTIONS.map(({ key, re }) => {
+  type Hit = { key: string; idx: number; len: number };
+  const hits: Hit[] = [];
+  for (const { key, re } of SECTIONS) {
     const m = body.match(re);
-    return m ? { key, idx: m.index ?? -1, len: m[0].length } : null;
-  })
-    .filter((x): x is { key: string; idx: number; len: number } => !!x && x.idx >= 0)
-    .sort((a, b) => a.idx - b.idx);
+    if (m && typeof m.index === "number") {
+      hits.push({ key: String(key), idx: m.index, len: m[0].length });
+    }
+  }
+  hits.sort((a, b) => a.idx - b.idx);
 
   const sectionText: Record<string, string> = {};
   for (let i = 0; i < hits.length; i++) {
