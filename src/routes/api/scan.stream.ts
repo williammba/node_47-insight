@@ -141,6 +141,7 @@ export const Route = createFileRoute("/api/scan/stream")({
             // detected phase index in [0..TOTAL_PHASES] to a fraction in [0..1]
             // and forward only that opaque value as `progress`.
             const TOTAL_PHASES = 7;
+            let aggregated = ""; // full text, used for leak-check + persistence
             let lastPhaseDetected = -1;
             let lastProgressSent = -1;
             let phaseBuffer = "";
