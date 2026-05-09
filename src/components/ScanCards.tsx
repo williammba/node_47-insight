@@ -139,20 +139,46 @@ function computePhase(a: Analysis): 0 | 1 | 2 {
   return 0;
 }
 
+type Criterion = { label: string; ok: boolean; detail?: string };
+
 /**
- * Score structurel = nombre de critères validés sur 5 :
- * données, mécanique stable, intention équilibrée, trap LOW/MEDIUM,
- * cleanliness PROPRE.
+ * Critères structurels (5) — utilisés pour le score et la modale.
  */
+function computeCriteria(a: Analysis): Criterion[] {
+  const mech = a.mechanics.find((l) => /STABLE|CONTR[ÔO]L[ÉE]|MANIPUL[ÉE]/i.test(l));
+  const intent = a.intention.find((l) => /[ÉE]QUILIBR[ÉE]|D[ÉE]FENSIF|AGRESSIF/i.test(l));
+  return [
+    {
+      label: "Données collectées",
+      ok: a.data.length > 0,
+      detail: a.data.length ? `${a.data.length} sources/champs` : "Aucune donnée détectée",
+    },
+    {
+      label: "Mécanique stable / contrôlée",
+      ok: !!mech && /STABLE|CONTR[ÔO]L[ÉE]/i.test(mech),
+      detail: mech ?? "Non renseignée",
+    },
+    {
+      label: "Intention BK équilibrée",
+      ok: !!intent && /[ÉE]QUILIBR[ÉE]|D[ÉE]FENSIF/i.test(intent),
+      detail: intent ?? "Non renseignée",
+    },
+    {
+      label: "Trap maîtrisé (LOW/MEDIUM)",
+      ok: !!a.trapLevel && /LOW|MEDIUM/i.test(a.trapLevel),
+      detail: a.trapLevel ? `Niveau ${a.trapLevel}` : "Non évalué",
+    },
+    {
+      label: "Market cleanliness PROPRE",
+      ok: !!a.cleanliness && /^PROPRE$/i.test(a.cleanliness.trim()),
+      detail: a.cleanliness ?? "Non renseignée",
+    },
+  ];
+}
+
 function computeStructuralScore(a: Analysis): { value: number; max: number } {
-  const max = 5;
-  let value = 0;
-  if (a.data.length > 0) value++;
-  if (a.mechanics.some((l) => /STABLE|CONTR[ÔO]L[ÉE]/i.test(l))) value++;
-  if (a.intention.some((l) => /[ÉE]QUILIBR[ÉE]|D[ÉE]FENSIF/i.test(l))) value++;
-  if (a.trapLevel && /LOW|MEDIUM/i.test(a.trapLevel)) value++;
-  if (a.cleanliness && /^PROPRE$/i.test(a.cleanliness.trim())) value++;
-  return { value, max };
+  const c = computeCriteria(a);
+  return { value: c.filter((x) => x.ok).length, max: c.length };
 }
 
 function phaseStyle(p: 0 | 1 | 2) {
