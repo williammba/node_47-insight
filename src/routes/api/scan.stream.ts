@@ -137,12 +137,21 @@ export const Route = createFileRoute("/api/scan/stream")({
             const send = (obj: unknown) =>
               controller.enqueue(encoder.encode(`data: ${JSON.stringify(obj)}\n\n`));
 
-            // Heuristic phase detection: scan running text for "PHASE N" tokens.
-            // Reset every block of model output. Accept 0..12 from the model
-            // but we map values >7 onto phase 7 because the UI only renders 0..7.
-            let lastPhaseEmitted = -1;
-            let aggregated = ""; // full text, used for leak-check + persistence
+            // Internal-only phase tracking (never sent to client). We map a
+            // detected phase index in [0..TOTAL_PHASES] to a fraction in [0..1]
+            // and forward only that opaque value as `progress`.
+            const TOTAL_PHASES = 7;
+            let lastPhaseDetected = -1;
+            let lastProgressSent = -1;
             let phaseBuffer = "";
+
+            const sendProgress = (value: number) => {
+              const v = Math.max(0, Math.min(1, value));
+              // Throttle: only forward if it moved by >=1% to avoid spam.
+              if (v - lastProgressSent < 0.01) return;
+              lastProgressSent = v;
+              send({ type: "progress", value: v });
+            };
 
             const detectPhases = (chunk: string) => {
               phaseBuffer += chunk;
@@ -150,21 +159,25 @@ export const Route = createFileRoute("/api/scan/stream")({
               let match: RegExpExecArray | null;
               let lastIdx = 0;
               while ((match = re.exec(phaseBuffer)) !== null) {
-                const n = Math.min(7, parseInt(match[1], 10));
-                if (Number.isFinite(n) && n > lastPhaseEmitted) {
-                  lastPhaseEmitted = n;
-                  send({ type: "phase", n });
+                const n = Math.min(TOTAL_PHASES, parseInt(match[1], 10));
+                if (Number.isFinite(n) && n > lastPhaseDetected) {
+                  lastPhaseDetected = n;
+                  sendProgress(n / TOTAL_PHASES);
                 }
                 lastIdx = match.index + match[0].length;
               }
-              // Keep only a tail in case "PHASE" is split across chunks.
               if (phaseBuffer.length - lastIdx > 16) {
                 phaseBuffer = phaseBuffer.slice(phaseBuffer.length - 16);
               }
             };
 
-            // Emit an initial phase so the UI immediately shows progress.
-            send({ type: "phase", n: 0 });
+            // Strip any "PHASE N" / "STEP N" tokens or internal step labels
+            // from streamed text so the client never sees protocol structure.
+            const STRIP_RE = /\b(?:PHASE|STEP|ÉTAPE|ETAPE)\s*\d{1,2}\b\s*[—:\-–]?\s*/gi;
+            const sanitizeForClient = (text: string) => text.replace(STRIP_RE, "");
+
+            // Initial nudge so the UI shows immediate movement.
+            sendProgress(0.02);
 
             const reader = anthropicResp.body!.getReader();
             let sseTail = "";
@@ -191,7 +204,8 @@ export const Route = createFileRoute("/api/scan/stream")({
                       const text: string = evt.delta.text;
                       aggregated += text;
                       detectPhases(text);
-                      send({ type: "delta", text });
+                      const safe = sanitizeForClient(text);
+                      if (safe) send({ type: "delta", text: safe });
                     }
                   } catch {
                     // Ignore malformed lines; Anthropic SSE is well-formed.

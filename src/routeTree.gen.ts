@@ -17,7 +17,6 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ApiScanStreamRouteImport } from './routes/api/scan.stream'
 
 const SubscribeRoute = SubscribeRouteImport.update({
   id: '/subscribe',
@@ -59,11 +58,6 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiScanStreamRoute = ApiScanStreamRouteImport.update({
-  id: '/api/scan/stream',
-  path: '/api/scan/stream',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -74,7 +68,6 @@ export interface FileRoutesByFullPath {
   '/history': typeof HistoryRoute
   '/scan': typeof ScanRoute
   '/subscribe': typeof SubscribeRoute
-  '/api/scan/stream': typeof ApiScanStreamRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -85,7 +78,6 @@ export interface FileRoutesByTo {
   '/history': typeof HistoryRoute
   '/scan': typeof ScanRoute
   '/subscribe': typeof SubscribeRoute
-  '/api/scan/stream': typeof ApiScanStreamRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -97,7 +89,6 @@ export interface FileRoutesById {
   '/history': typeof HistoryRoute
   '/scan': typeof ScanRoute
   '/subscribe': typeof SubscribeRoute
-  '/api/scan/stream': typeof ApiScanStreamRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -110,7 +101,6 @@ export interface FileRouteTypes {
     | '/history'
     | '/scan'
     | '/subscribe'
-    | '/api/scan/stream'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -121,7 +111,6 @@ export interface FileRouteTypes {
     | '/history'
     | '/scan'
     | '/subscribe'
-    | '/api/scan/stream'
   id:
     | '__root__'
     | '/'
@@ -132,7 +121,6 @@ export interface FileRouteTypes {
     | '/history'
     | '/scan'
     | '/subscribe'
-    | '/api/scan/stream'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -144,7 +132,6 @@ export interface RootRouteChildren {
   HistoryRoute: typeof HistoryRoute
   ScanRoute: typeof ScanRoute
   SubscribeRoute: typeof SubscribeRoute
-  ApiScanStreamRoute: typeof ApiScanStreamRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -205,13 +192,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/scan/stream': {
-      id: '/api/scan/stream'
-      path: '/api/scan/stream'
-      fullPath: '/api/scan/stream'
-      preLoaderRoute: typeof ApiScanStreamRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -224,7 +204,6 @@ const rootRouteChildren: RootRouteChildren = {
   HistoryRoute: HistoryRoute,
   ScanRoute: ScanRoute,
   SubscribeRoute: SubscribeRoute,
-  ApiScanStreamRoute: ApiScanStreamRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
