@@ -48,7 +48,6 @@ export type Analysis = {
   decision: DecisionKind;
   synthesis?: string;             // 💬 SYNTHÈSE FOLLOWERS
 
-  tiktokCard?: string;            // raw TikTok card block (if any)
   raw: string;
 };
 
