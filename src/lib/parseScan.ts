@@ -115,29 +115,6 @@ function detectSignalLevel(s: string): SignalLevel {
   return "UNKNOWN";
 }
 
-// ---------- TikTok card extraction ----------
-
-const CARD_HINT_RE =
-  /(?:^|\n)[ \t]*(?:Format\s*[:#].*9\s*:\s*16|@NODE_47\b|🎯\s*ANALYSE\b)/i;
-
-function splitOffTikTokCard(block: string): { body: string; card?: string } {
-  const idx = block.search(CARD_HINT_RE);
-  if (idx < 0) return { body: block };
-  // Walk back to nearest blank line / ─── separator before the card hint.
-  const before = block.slice(0, idx);
-  const splitAt = Math.max(
-    before.lastIndexOf("\n\n"),
-    before.lastIndexOf("───"),
-  );
-  if (splitAt > 0) {
-    return {
-      body: block.slice(0, splitAt).trim(),
-      card: block.slice(splitAt).trim(),
-    };
-  }
-  return { body: before.trim(), card: block.slice(idx).trim() };
-}
-
 // ---------- main ----------
 
 function parseHeader(line: string): {
