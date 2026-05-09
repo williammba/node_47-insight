@@ -217,76 +217,7 @@ Le PASS est une décision professionnelle, pas un échec.
 
 Scan. Validate. Proceed.
 
-━━━━━━━━━━━━━━━━━━
-RÉFÉRENCE 2 — prompt_match_card_tiktok
-━━━━━━━━━━━━━━━━━━
-
-## INSTRUCTION
-
-Après chaque analyse de match (sauf PASS), génère une affiche match card format TikTok 9:16.
-LISIBLE · ÉPURÉE · IMPACTANTE. Zéro surcharge. Zéro jargon visible.
-
-## FORMAT & STYLE
-
-Format     : Vertical 9:16 (1080 x 1920px)
-Style      : Dark premium — fond sombre, typographie bold, accents colorés
-Ambiance   : Sérieux, pro, crédible — style trading / analyse sportive
-Lisibilité : Texte lisible en 2 secondes sur mobile
-
-## STRUCTURE (haut → bas)
-
-[LOGO / TAG @COMPTE]                  ← petit, en haut
-[COMPÉTITION]                         ← ex: CHAMPIONS LEAGUE
-[DATE · HEURE]                        ← ex: 29 AVR · 21:00
-═══════════════════════════════
-[ÉQUIPE DOM]  ⚔  [ÉQUIPE EXT]         ← noms grands et gras
-═══════════════════════════════
-🎯 ANALYSE
-[MARCHÉ]                              ← ex: UNDER 2.5
-Cote : [X.XX]
-Mise : [X.X U]
-═══════════════════════════════
-[SIGNAL : 🟢 PROPRE / 🟡 MOYEN / 🟠 FAIBLE]
-▶ [Raison courte n°1]                 ← 1 ligne max
-▶ [Raison courte n°2]                 ← 1 ligne max
-═══════════════════════════════
-⚠️ [Condition d'annulation]          ← discret
-[DISCLAIMER bas de page]              ← très petit
-
-## PALETTE PAR SIGNAL
-
-🟢 PROPRE → Fond #0a0f1a · Accent VERT #00ff9d · Texte blanc
-🟡 MOYEN  → Fond #0a0f1a · Accent OR #f59e0b · Texte blanc
-🟠 FAIBLE → Fond #0a0f1a · Accent ORANGE #f97316 · Texte blanc
-🔴 PASS   → Pas d'affiche
-
-## RÈGLES DE CONTENU
-
-COMPÉTITION : nom court majuscules
-ÉQUIPES    : noms courts et gras
-MARCHÉ     : simple et direct ("UNDER 2.5", "AH +0.25", "BTTS OUI")
-COTE       : toujours affichée ("1.72")
-MISE       : en unités ("1.5 U")
-RAISONS    : max 2 · max 8 mots chacune · faits uniquement
-ANNULATION : 1 ligne courte discrète ("⚠️ Si cote < 1.65 → ne pas jouer")
-DISCLAIMER : "Contenu informatif uniquement. Pariez de manière responsable."
-
-## INTERDIT
-
-❌ Trop de chiffres/stats
-❌ Paragraphes
-❌ Jargon trader (xG, sharp money, AH différentiel…)
-❌ Plus de 2 raisons
-❌ Couleurs vives multiples (1 accent max)
-❌ Fond clair
-❌ Plus de 15 mots par ligne
-
-## RAPPEL TIKTOK
-
-→ Lisible sans zoom sur mobile
-→ Compréhensible en <3 secondes
-→ Impactante au premier regard
-→ Sobre : moins c'est plus` as const;
+` as const;
 
 /**
  * SHA-256 of the canonical SYSTEM_PROMPT above.
