@@ -61,27 +61,6 @@ const DEMO_SCAN_OUTPUT = `══════════════════
 💬 SYNTHÈSE FOLLOWERS
 City attaque toujours fort, Brighton concède. Marché propre, mouvement sharp confirmé. Over 2.5 à 1.72 — mise 2.5U.
 
-Format : 9:16 (1080x1920)
-Background : #0a0f1a
-Accent : #00ff9d
-
-@NODE_47
-PREMIER LEAGUE
-29 AVR · 21:00
-═══════════════════════
-MAN CITY ⚔ BRIGHTON
-═══════════════════════
-🎯 ANALYSE
-Marché : OVER 2.5
-Cote : 1.72
-Mise : 2.5 U
-═══════════════════════
-Signal : 🟢 PROPRE
-▶ City attaque dominante
-▶ Brighton défense fragile
-═══════════════════════
-⚠️ Si cote < 1.65 ne pas jouer
-Contenu informatif uniquement. Pariez de manière responsable.
 
 ════════════════════════════════════════════════
 ⚽ PSG vs Lyon — Ligue 1 — 30 AVR · 21:00

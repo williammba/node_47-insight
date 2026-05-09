@@ -16,8 +16,6 @@
 //   📌 DÉCISION FINALE …
 //   💬 SYNTHÈSE FOLLOWERS …
 //
-//   (optional) TikTok card block — detected by "Format : 9:16" / "@NODE_47"
-//
 // A single response may contain multiple analyses (one per match).
 
 export type SignalLevel = "PROPRE" | "MOYEN" | "FAIBLE" | "SALE" | "UNKNOWN";
@@ -50,7 +48,6 @@ export type Analysis = {
   decision: DecisionKind;
   synthesis?: string;             // 💬 SYNTHÈSE FOLLOWERS
 
-  tiktokCard?: string;            // raw TikTok card block (if any)
   raw: string;
 };
 
@@ -118,29 +115,6 @@ function detectSignalLevel(s: string): SignalLevel {
   return "UNKNOWN";
 }
 
-// ---------- TikTok card extraction ----------
-
-const CARD_HINT_RE =
-  /(?:^|\n)[ \t]*(?:Format\s*[:#].*9\s*:\s*16|@NODE_47\b|🎯\s*ANALYSE\b)/i;
-
-function splitOffTikTokCard(block: string): { body: string; card?: string } {
-  const idx = block.search(CARD_HINT_RE);
-  if (idx < 0) return { body: block };
-  // Walk back to nearest blank line / ─── separator before the card hint.
-  const before = block.slice(0, idx);
-  const splitAt = Math.max(
-    before.lastIndexOf("\n\n"),
-    before.lastIndexOf("───"),
-  );
-  if (splitAt > 0) {
-    return {
-      body: block.slice(0, splitAt).trim(),
-      card: block.slice(splitAt).trim(),
-    };
-  }
-  return { body: before.trim(), card: block.slice(idx).trim() };
-}
-
 // ---------- main ----------
 
 function parseHeader(line: string): {
@@ -165,7 +139,7 @@ function parseAnalysis(raw: string): Analysis | null {
   const headerLine = trimmed.split("\n").find((l) => /⚽/.test(l)) ?? "";
   const head = parseHeader(headerLine);
 
-  const { body, card } = splitOffTikTokCard(trimmed);
+  const body = trimmed;
 
   // Find each section's start index.
   type Hit = { key: string; idx: number; len: number };
@@ -223,7 +197,6 @@ function parseAnalysis(raw: string): Analysis | null {
     decisionRaw,
     decision: detectDecision(decisionRaw),
     synthesis: sectionText.synthesis?.trim() || undefined,
-    tiktokCard: card,
     raw: trimmed,
   };
 }
