@@ -115,8 +115,56 @@ function trapStyle(level?: string) {
   return "border-border bg-secondary/30 text-muted-foreground";
 }
 
+/**
+ * Phase atteinte par l'analyse :
+ *  0 — Collecte (données présentes)
+ *  1 — Lecture marché (mécanique + intention + trap)
+ *  2 — Décision (signal retenu + décision finale)
+ */
+function computePhase(a: Analysis): 0 | 1 | 2 {
+  const hasDecision = a.decision !== "unknown" || Object.keys(a.signal).length > 0;
+  const hasMarket =
+    a.mechanics.length > 0 || a.intention.length > 0 || !!a.trapLevel;
+  if (hasDecision) return 2;
+  if (hasMarket) return 1;
+  return 0;
+}
+
+/**
+ * Score structurel = nombre de critères validés sur 5 :
+ * données, mécanique stable, intention équilibrée, trap LOW/MEDIUM,
+ * cleanliness PROPRE.
+ */
+function computeStructuralScore(a: Analysis): { value: number; max: number } {
+  const max = 5;
+  let value = 0;
+  if (a.data.length > 0) value++;
+  if (a.mechanics.some((l) => /STABLE|CONTR[ÔO]L[ÉE]/i.test(l))) value++;
+  if (a.intention.some((l) => /[ÉE]QUILIBR[ÉE]|D[ÉE]FENSIF/i.test(l))) value++;
+  if (a.trapLevel && /LOW|MEDIUM/i.test(a.trapLevel)) value++;
+  if (a.cleanliness && /^PROPRE$/i.test(a.cleanliness.trim())) value++;
+  return { value, max };
+}
+
+function phaseStyle(p: 0 | 1 | 2) {
+  return p === 2
+    ? "border-bet/50 bg-bet/10 text-bet"
+    : p === 1
+      ? "border-banker/50 bg-banker/10 text-banker"
+      : "border-border bg-secondary/40 text-muted-foreground";
+}
+
+function scoreStyle(value: number, max: number) {
+  const ratio = value / max;
+  if (ratio >= 0.8) return "border-bet/50 bg-bet/10 text-bet";
+  if (ratio >= 0.5) return "border-banker/50 bg-banker/10 text-banker";
+  return "border-nobet/40 bg-nobet/10 text-nobet";
+}
+
 function AnalysisCard({ a }: { a: Analysis }) {
   const dec = decisionStyle(a.decision);
+  const phase = computePhase(a);
+  const score = computeStructuralScore(a);
   const cote = a.signal["cote minimum acceptable"] ?? a.signal["cote"];
   const market = a.signal["marché"] ?? a.signal["marche"];
   const selection = a.signal["sélection"] ?? a.signal["selection"];
@@ -134,7 +182,7 @@ function AnalysisCard({ a }: { a: Analysis }) {
       }`}
     >
       {/* Header */}
-      <div className="flex items-start justify-between gap-3 border-b border-border bg-secondary/30 px-4 py-3">
+      <div className="flex flex-col gap-2 border-b border-border bg-secondary/30 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-2">
           <Target className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
           <div>
@@ -144,13 +192,28 @@ function AnalysisCard({ a }: { a: Analysis }) {
             </p>
           </div>
         </div>
-        <span
-          className={`inline-flex shrink-0 items-center gap-1 rounded-sm border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${dec.cls}`}
-        >
-          {dec.icon}
-          {dec.label}
-        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span
+            className={`rounded-sm border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${phaseStyle(phase)}`}
+            title="Phase atteinte par l'analyse (0 collecte · 1 lecture marché · 2 décision)"
+          >
+            Phase {phase}/2
+          </span>
+          <span
+            className={`rounded-sm border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${scoreStyle(score.value, score.max)}`}
+            title="Score structurel : nombre de critères validés (données · marché stable · intention équilibrée · trap maîtrisé · cleanliness propre)"
+          >
+            Score {score.value}/{score.max}
+          </span>
+          <span
+            className={`inline-flex items-center gap-1 rounded-sm border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${dec.cls}`}
+          >
+            {dec.icon}
+            {dec.label}
+          </span>
+        </div>
       </div>
+
 
       <CardContent className="space-y-4 p-4">
         {/* Quick facts */}
