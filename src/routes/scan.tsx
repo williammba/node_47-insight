@@ -403,17 +403,13 @@ function ScanConsole() {
                   i = Math.min(text.length, i + step);
                   setStreamingText(text.slice(0, i));
 
-                  // Advance the phase based on elapsed time (8 phases over totalMs).
+                  // Advance the opaque progress fraction over totalMs.
                   const elapsed = performance.now() - start;
-                  const nextPhase = Math.min(7, Math.floor((elapsed / totalMs) * 8));
-                  if (nextPhase !== phase) {
-                    phase = nextPhase;
-                    setCurrentPhase(phase);
-                  }
+                  setProgress(Math.min(0.96, elapsed / totalMs));
 
                   if (i >= text.length) {
                     window.clearInterval(id);
-                    setCurrentPhase(7);
+                    setProgress(1);
                     setResult(text);
                     setScanning(false);
                     toast.success(t("scan.demoLoaded"));
