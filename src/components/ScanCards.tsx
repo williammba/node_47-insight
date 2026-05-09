@@ -220,14 +220,6 @@ function AnalysisCard({ a }: { a: Analysis }) {
           <DetailList icon={<Brain className="h-3.5 w-3.5" />} title="Intention BK" items={a.intention} />
         )}
 
-        {/* TikTok card preview */}
-        {a.tiktokCard && (
-          <Section icon={<Sparkles className="h-3.5 w-3.5" />} title="Affiche TikTok 9:16">
-            <pre className="rounded-md border border-border bg-[#0a0f1a] p-3 font-mono text-[11px] leading-relaxed text-white/90 whitespace-pre-wrap break-words">
-              {a.tiktokCard}
-            </pre>
-          </Section>
-        )}
       </CardContent>
     </Card>
   );
