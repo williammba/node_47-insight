@@ -197,7 +197,6 @@ function parseAnalysis(raw: string): Analysis | null {
     decisionRaw,
     decision: detectDecision(decisionRaw),
     synthesis: sectionText.synthesis?.trim() || undefined,
-    tiktokCard: card,
     raw: trimmed,
   };
 }
