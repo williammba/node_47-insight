@@ -392,3 +392,134 @@ function DetailList({
     </details>
   );
 }
+
+function DecisionDialog({
+  a,
+  dec,
+}: {
+  a: Analysis;
+  dec: ReturnType<typeof decisionStyle>;
+}) {
+  const criteria = computeCriteria(a);
+  const market = a.signal["marché"] ?? a.signal["marche"];
+  const selection = a.signal["sélection"] ?? a.signal["selection"];
+  const cote = a.signal["cote minimum acceptable"] ?? a.signal["cote"];
+  const stakeReco =
+    a.stake["mise recommandée"] ?? a.stake["mise recommandee"] ?? a.stake["mise"];
+  const trigger = a.signal["condition d'annulation"] ?? a.signal["condition"];
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className={`inline-flex cursor-pointer items-center gap-1 rounded-sm border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider transition hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-primary/50 ${dec.cls}`}
+          aria-label={`Voir la justification : ${dec.label}`}
+        >
+          {dec.icon}
+          {dec.label}
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1 rounded-sm border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${dec.cls}`}
+            >
+              {dec.icon}
+              {dec.label}
+            </span>
+            <span className="truncate">{a.match}</span>
+          </DialogTitle>
+          <DialogDescription className="font-mono text-[10px] uppercase tracking-wider">
+            {[a.competition, a.dateTime].filter(Boolean).join(" · ")}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          {/* Justification */}
+          <section>
+            <h4 className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              Justification
+            </h4>
+            {a.synthesis ? (
+              <p className="text-sm leading-relaxed">{a.synthesis}</p>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Aucune synthèse fournie par l'analyse.
+              </p>
+            )}
+          </section>
+
+          {/* Signal retenu (si BET) */}
+          {(market || cote || stakeReco) && (
+            <section className="rounded-md border border-border bg-secondary/30 p-3">
+              <h4 className="mb-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                Signal retenu
+              </h4>
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                {market && (
+                  <>
+                    <dt className="text-muted-foreground">Marché</dt>
+                    <dd className="font-mono">{[market, selection].filter(Boolean).join(" · ")}</dd>
+                  </>
+                )}
+                {cote && (
+                  <>
+                    <dt className="text-muted-foreground">Cote min.</dt>
+                    <dd className="font-mono">{cote}</dd>
+                  </>
+                )}
+                {stakeReco && (
+                  <>
+                    <dt className="text-muted-foreground">Mise</dt>
+                    <dd className="font-mono">{stakeReco}</dd>
+                  </>
+                )}
+                {trigger && (
+                  <>
+                    <dt className="text-muted-foreground">Annulation</dt>
+                    <dd className="font-mono">{trigger}</dd>
+                  </>
+                )}
+              </dl>
+            </section>
+          )}
+
+          {/* Critères structurels */}
+          <section>
+            <h4 className="mb-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              Critères structurels ({criteria.filter((c) => c.ok).length}/{criteria.length})
+            </h4>
+            <ul className="space-y-1.5">
+              {criteria.map((c, i) => (
+                <li
+                  key={i}
+                  className={`flex items-start gap-2 rounded-md border px-3 py-2 text-xs ${
+                    c.ok
+                      ? "border-bet/30 bg-bet/5"
+                      : "border-nobet/30 bg-nobet/5"
+                  }`}
+                >
+                  {c.ok ? (
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-bet" />
+                  ) : (
+                    <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-nobet" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{c.label}</p>
+                    {c.detail && (
+                      <p className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground">
+                        {c.detail}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
