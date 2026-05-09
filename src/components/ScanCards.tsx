@@ -240,12 +240,7 @@ function AnalysisCard({ a }: { a: Analysis }) {
           >
             Score {score.value}/{score.max}
           </span>
-          <span
-            className={`inline-flex items-center gap-1 rounded-sm border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${dec.cls}`}
-          >
-            {dec.icon}
-            {dec.label}
-          </span>
+          <DecisionDialog a={a} dec={dec} />
         </div>
       </div>
 
