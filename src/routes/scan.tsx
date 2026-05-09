@@ -376,7 +376,7 @@ function ScanConsole() {
                 setErrorBanner(null);
                 setResult(null);
                 setStreamingText("");
-                setCurrentPhase(0);
+                setProgress(0);
                 setScanning(true);
 
                 const controller = new AbortController();
