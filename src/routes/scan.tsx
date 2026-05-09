@@ -12,69 +12,125 @@ import { DeviceLockBanner } from "@/components/DeviceLockBanner";
 import { ScanProgress } from "@/components/ScanProgress";
 import { toast } from "sonner";
 
-const DEMO_SCAN_OUTPUT = `🎯 MATCH CARD
-⚽ Match: Manchester City vs Brighton
-📊 Odds Rating: -18
-📈 Market: STABLE
-👕 Lineup: Expected ✅ — Live ✅ (Haaland confirmed)
-📉 Odds Movement: Dropping
-🧠 Bookmaker: FAIR
-⚠ Trap Level: LOW
-⭐ Score: 8.7/10
-💰 Stake: 2U
-✅ Decision: BET
+const DEMO_SCAN_OUTPUT = `════════════════════════════════════════════════
+⚽ Manchester City vs Brighton — Premier League — 29 AVR · 21:00
+════════════════════════════════════════════════
 
-Short Reason: Strong negative odds rating, dropping odds confirm sharp money on home side, full strength lineup, no trap signals.
+🌐 DONNÉES COLLECTÉES
+• Sources consultées : Pinnacle, Betfair, FBref, Understat
+• Cotes ouverture → actuelles : O2.5 1.78 → 1.72 (-3.4%)
+• Mouvement détecté (%) : -3.4% en 6h, synchro cross-books
+• xG moy. City / Brighton : 2.4 / 1.1 (6 derniers)
+• Absences / actualité : Haaland confirmé, RAS Brighton
 
-🎯 MATCH CARD
-⚽ Match: Real Madrid vs Getafe
-📊 Odds Rating: -14
-📈 Market: NORMAL
-👕 Lineup: Expected ✅ — Live ⚠ (Vinicius rested)
-📉 Odds Movement: Stable
-🧠 Bookmaker: FAIR
-⚠ Trap Level: LOW
-⭐ Score: 7.8/10
-💰 Stake: 1.5U
-✅ Decision: BET
+📊 MÉCANIQUE DE MARCHÉ
+• Type de mouvement : SHARP
+• Comportement : CONTRÔLÉ
+• Biais public détecté : Public léger sur Over
 
-Short Reason: Clear structural edge, Madrid's depth covers Vinicius absence, market behaving normally without warning signs.
+🧠 INTENTION BOOKMAKER
+• Position : ÉQUILIBRÉ
+• Lecture : ligne défendue, mouvement cohérent avec data
 
-🎯 MATCH CARD
-⚽ Match: Bayer Leverkusen vs Werder Bremen
-📊 Odds Rating: -12
-📈 Market: NORMAL
-👕 Lineup: Expected ✅ — Live ✅
-📉 Odds Movement: Dropping
-🧠 Bookmaker: SHADED
-⚠ Trap Level: MEDIUM
-⭐ Score: 7.1/10
-💰 Stake: 1U
-✅ Decision: BET
+⚠️ TRAP CHECK
+• Niveau : LOW
+• Facteurs identifiés : aucun signal critique
 
-Short Reason: Solid odds rating with confirming market drop, but bookmaker pricing slightly shaded — moderate stake only.
+🔬 SIGNAUX PAR MARCHÉ
+• 1X2        : MOYEN — value limitée sur favori
+• AH         : PROPRE — différentiel xG net
+• Over/Under : PROPRE — xG total cohérent
+• BTTS       : MOYEN — Brighton défensivement faible
 
-🎯 MATCH CARD
-⚽ Match: PSG vs Lyon
-📊 Odds Rating: -9
-📈 Market: SUSPICIOUS
-👕 Lineup: Expected ⚠ — Live ❌ (Mbappé OUT)
-📉 Odds Movement: Rising
-🧠 Bookmaker: TRAP
-⚠ Trap Level: HIGH
-⭐ Score: 4.2/10
-💰 Stake: 0U
-❌ Decision: NO BET
+✅ MARKET CLEANLINESS : PROPRE
 
-Short Reason: Rising odds + key player out + trap pattern detected. Stay out.
+🎯 SIGNAL RETENU
+• Marché : OVER 2.5
+• Sélection : Over 2.5 buts
+• Cote minimum acceptable : 1.70
+• Timing : avant compositions officielles
+• Condition d'annulation : si cote < 1.65 ne pas jouer
 
-🏆 TOP PICKS
+💰 MISE
+• Clarté du signal : 🟢 PROPRE
+• Mise recommandée : 2.5 U
 
-🥇 #1 — Manchester City vs Brighton (2U)
-🥈 #2 — Real Madrid vs Getafe (1.5U)
-🥉 #3 — Bayer Leverkusen vs Werder Bremen (1U)
+📌 DÉCISION FINALE
+✅ BET
 
-BANKER: Manchester City vs Brighton — Score 8.7/10`;
+💬 SYNTHÈSE FOLLOWERS
+City attaque toujours fort, Brighton concède. Marché propre, mouvement sharp confirmé. Over 2.5 à 1.72 — mise 2.5U.
+
+Format : 9:16 (1080x1920)
+Background : #0a0f1a
+Accent : #00ff9d
+
+@NODE_47
+PREMIER LEAGUE
+29 AVR · 21:00
+═══════════════════════
+MAN CITY ⚔ BRIGHTON
+═══════════════════════
+🎯 ANALYSE
+Marché : OVER 2.5
+Cote : 1.72
+Mise : 2.5 U
+═══════════════════════
+Signal : 🟢 PROPRE
+▶ City attaque dominante
+▶ Brighton défense fragile
+═══════════════════════
+⚠️ Si cote < 1.65 ne pas jouer
+Contenu informatif uniquement. Pariez de manière responsable.
+
+════════════════════════════════════════════════
+⚽ PSG vs Lyon — Ligue 1 — 30 AVR · 21:00
+════════════════════════════════════════════════
+
+🌐 DONNÉES COLLECTÉES
+• Sources consultées : Pinnacle, Oddsportal
+• Cotes ouverture → actuelles : PSG 1.45 → 1.52 (+4.8%)
+• Mouvement détecté (%) : montée tardive malgré actu favorable
+• xG moy. PSG / Lyon : 2.1 / 1.0
+• Absences / actualité : Mbappé OUT (annoncé tard)
+
+📊 MÉCANIQUE DE MARCHÉ
+• Type de mouvement : REVERSE
+• Comportement : MANIPULÉ
+• Biais public détecté : public massif sur PSG
+
+🧠 INTENTION BOOKMAKER
+• Position : AGRESSIF
+• Lecture : cote PSG attractive sans logique data
+
+⚠️ TRAP CHECK
+• Niveau : HIGH
+• Facteurs identifiés : info clé manquante, cotes attractives, narratif fort
+
+🔬 SIGNAUX PAR MARCHÉ
+• 1X2        : SALE — trap clair
+• AH         : SALE
+• Over/Under : MOYEN
+• BTTS       : MOYEN
+
+✅ MARKET CLEANLINESS : PAS PROPRE
+
+🎯 SIGNAL RETENU
+• Marché : —
+• Sélection : —
+• Cote minimum acceptable : —
+• Timing : —
+• Condition d'annulation : —
+
+💰 MISE
+• Clarté du signal : 🔴 SALE
+• Mise recommandée : 0 U
+
+📌 DÉCISION FINALE
+⚠️ NO BET
+
+💬 SYNTHÈSE FOLLOWERS
+PSG sans Mbappé, cote pourtant attractive : trap classique. On reste à l'écart.`;
 
 type DateOption = "today" | "tomorrow" | "day_after_tomorrow";
 
