@@ -98,9 +98,12 @@ export function ScanProgress({ active, currentPhase, phases = DEFAULT_PHASES }: 
     value = completed ? 100 : Math.min(92, raw);
   }
 
+  const totalSteps = phases.length;
+  const stepsDone = completed ? totalSteps : currentIdx;
+
   return (
     <div className="mt-4 overflow-hidden rounded-md border border-primary/30 bg-card/50">
-      <div className="px-4 pt-3">
+      <div className="px-4 py-3">
         <div className="mb-2 flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.2em]">
           <span className="flex items-center gap-2 text-primary">
             {completed ? (
@@ -108,48 +111,22 @@ export function ScanProgress({ active, currentPhase, phases = DEFAULT_PHASES }: 
             ) : (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             )}
-            {completed ? "Scan terminé" : phases[currentIdx]?.label}
+            {completed ? "Scan terminé" : "Analyse en cours…"}
           </span>
-          <span className="text-muted-foreground">{Math.floor(value)}%</span>
+          <span
+            className="text-muted-foreground"
+            aria-label={`Progression : ${Math.floor(value)}%`}
+          >
+            {Math.floor(value)}%
+          </span>
         </div>
         <Progress value={value} className="h-1.5" />
+        <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground/70">
+          {completed
+            ? `${totalSteps}/${totalSteps} étapes`
+            : `Étape ${Math.min(stepsDone + 1, totalSteps)}/${totalSteps}`}
+        </p>
       </div>
-
-      <ol className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 px-4 pb-3 sm:grid-cols-4">
-        {phases.map((p, i) => {
-          const done = completed || i < currentIdx;
-          const current = !completed && i === currentIdx;
-          return (
-            <li
-              key={p.id}
-              className={`flex items-center gap-1.5 truncate font-mono text-[10px] uppercase tracking-wider ${
-                done
-                  ? "text-primary"
-                  : current
-                    ? "text-foreground"
-                    : "text-muted-foreground/60"
-              }`}
-              title={p.label}
-            >
-              <span
-                className={`inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-full border ${
-                  done
-                    ? "border-primary bg-primary/20"
-                    : current
-                      ? "border-primary"
-                      : "border-border"
-                }`}
-              >
-                {done && <Check className="h-2 w-2 text-primary" />}
-                {current && (
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
-                )}
-              </span>
-              <span className="truncate">P{p.id}</span>
-            </li>
-          );
-        })}
-      </ol>
     </div>
   );
 }
